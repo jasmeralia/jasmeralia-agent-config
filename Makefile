@@ -1,4 +1,4 @@
-.PHONY: all lint lint-shell lint-python lint-json lint-yaml validate
+.PHONY: all lint lint-shell lint-python lint-json lint-yaml validate test install-notify
 
 PLUGINS := $(wildcard plugins/*)
 VENV := .venv
@@ -43,4 +43,26 @@ validate:
 	@for p in $(PLUGINS); do \
 		echo "== claude plugin validate $$p =="; \
 		claude plugin validate "$$p" || exit 1; \
+	done
+
+test:
+	python3 -m unittest discover -s skills/notify-jas/scripts -p 'test_*.py'
+
+# Copies (not links into the working tree) so a branch switch cannot break
+# alerting. Refuses to write through or over anything it would not have created.
+NOTIFY_SKILL_DIRS := "$(HOME)/.agents/skills/notify-jas" "$(HOME)/.claude/skills/notify-jas"
+
+install-notify:
+	@for dir in $(NOTIFY_SKILL_DIRS); do \
+		if [ -L "$$dir" ]; then echo "refusing to install through symlink: $$dir" >&2; exit 1; fi; \
+	done
+	@command="$(HOME)/.local/bin/notify-jas"; \
+		if [ -e "$$command" ] && [ ! -L "$$command" ]; then echo "refusing to replace non-symlink: $$command" >&2; exit 1; fi
+	install -D -m 755 skills/notify-jas/scripts/notify_jas.py "$(HOME)/.local/share/notify-jas/notify-jas"
+	mkdir -p "$(HOME)/.local/bin"
+	ln -sfn "$(HOME)/.local/share/notify-jas/notify-jas" "$(HOME)/.local/bin/notify-jas"
+	@for dir in $(NOTIFY_SKILL_DIRS); do \
+		install -D -m 644 skills/notify-jas/SKILL.md "$$dir/SKILL.md" && \
+		install -D -m 755 skills/notify-jas/scripts/notify_jas.py "$$dir/scripts/notify_jas.py" || exit 1; \
+		echo "installed skill: $$dir"; \
 	done
