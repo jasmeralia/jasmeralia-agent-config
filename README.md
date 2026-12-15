@@ -1,7 +1,7 @@
 # agent-plugins
 
 Morgan/Jasmeralia's Claude Code / Codex / Cursor hook conventions, packaged
-as installable plugins, plus a standalone Codex review skill.
+as installable plugins, plus standalone skills for code review and push notifications.
 
 Pattern: `hooks/hooks.json` declares the automation, `scripts/` holds
 whatever the hooks shell out to, and a marketplace manifest declares the
@@ -17,6 +17,38 @@ plugin(s) this repo distributes.
 | [`jasmeralia-nonbinary-hooks`](plugins/jasmeralia-nonbinary-hooks) | Nonbinary people/teams | Pronoun-slip guard for nonbinary people and nonbinary plugin users. |
 
 Each plugin's own README documents its hooks and any cross-ecosystem gaps.
+
+## Push notification skill
+
+[`notify-jas`](skills/notify-jas/SKILL.md) is a standalone skill and script that
+lets an agent send a [Pushover](https://pushover.net/) notification. It needs
+Linux and Python 3.11 or later at `/usr/bin/python3`, standard library only.
+
+```bash
+make install-notify                    # copy the script and skill into $HOME
+~/.local/bin/notify-jas configure      # type the token and user key, hidden
+~/.local/bin/notify-jas check          # validate them and list active devices
+~/.local/bin/notify-jas --message 'Hello'
+```
+
+`make install-notify` copies the script to `~/.local/share/notify-jas/`, links
+`~/.local/bin/notify-jas` to it, and copies the skill to `~/.claude/skills/` and
+`~/.agents/skills/`. It does not run from the checkout, so rerun it to update.
+
+Send options: `--message` or `--message-file PATH|-` (one required), `--title`,
+`--url`, `--url-title`, `--critical` or `--emergency`, `--retry` and `--expire`
+(emergency only; defaults 60 and 600, and `expire`/`retry` at most 50),
+`--json`, `--dry-run`, `--timeout` and `--config`. `receipt RECEIPT` and
+`cancel RECEIPT` follow up an emergency alert. Exit codes are listed in the
+[skill](skills/notify-jas/SKILL.md).
+
+The config is `~/.config/notify-jas/config.toml` (override with `--config` or
+`NOTIFY_JAS_CONFIG`): `token` and `user`, plus optional `device`, `retry` and
+`expire`. It must not be accessible to group or others. That keeps out other
+users, not agents running as you. Messages pass through Pushover and Apple, so
+keep sensitive content out of them.
+
+Run `make test` for the tests, which use only a local fake server.
 
 ## Codex skill
 
@@ -80,6 +112,7 @@ different code path from Cursor's Claude-`settings.json` import shim).
 
 ```
 make lint      # shellcheck + ruff (plugins and skill) + JSON syntax + yamllint
+make test      # notify-jas tests (local fake server only)
 make validate  # claude plugin validate for every plugin
 ```
 
@@ -87,7 +120,7 @@ make validate  # claude plugin validate for every plugin
 versions from `requirements-dev.txt` (requires `python3`, `shellcheck`, and
 `jq` on PATH already) - no manual setup needed, and results are the same
 locally and in CI regardless of what's globally installed. CI runs
-`make lint` on every PR and on push to `master` (see
+`make lint` and `make test` on every PR and on push to `master` (see
 `.github/workflows/lint.yml`).
 
 ## License
