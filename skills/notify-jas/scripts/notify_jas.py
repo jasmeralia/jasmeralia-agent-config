@@ -254,8 +254,10 @@ def configure(path):
         raise Failure(2, "token and user key must be letters and digits only")
     try:
         previous = read_config(path)
-    except Failure:
+    except Failure as exc:
         previous = {}
+        if os.path.exists(path):
+            print(f"Not keeping previous settings: {exc}", file=sys.stderr)
     values = {"token": token, "user": user}
     for name in ("device", "retry", "expire", "priority"):
         if name not in previous:

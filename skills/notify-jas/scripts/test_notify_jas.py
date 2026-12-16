@@ -689,7 +689,7 @@ class ConfigureTests(Base):
         target = self.tmp / "new/dir/config.toml"
         with patch("getpass.getpass", side_effect=["NewToken1", "NewUser2"]):
             code, _, err = self.invoke("configure", "--config", str(target))
-        self.assertEqual(code, 0, err)
+        self.assertEqual((code, err), (0, ""))
         self.assertEqual(target.stat().st_mode & 0o777, 0o600)
         self.assertEqual(target.read_text(), 'token = "NewToken1"\nuser = "NewUser2"\n')
         self.write_config('device = "phone"\nretry = 40\npriority = "critical"\n')
@@ -717,7 +717,9 @@ class ConfigureTests(Base):
     def test_replaces_a_permissive_file_with_a_private_one(self):
         self.cfg.chmod(0o644)
         with patch("getpass.getpass", side_effect=[TOKEN, USER]):
-            self.assertEqual(self.invoke("configure")[0], 0)
+            code, _, err = self.invoke("configure")
+        self.assertEqual(code, 0, err)
+        self.assertIn("Not keeping previous settings", err)
         self.assertEqual(self.cfg.stat().st_mode & 0o777, 0o600)
 
     def test_rejects_blank_or_malformed_keys_without_writing(self):
