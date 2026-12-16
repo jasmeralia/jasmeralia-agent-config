@@ -32,12 +32,14 @@ SEND_OPTIONS = (
     "message_file",
     "critical",
     "emergency",
+    "normal",
     "url",
     "url_title",
     "retry",
     "expire",
     "dry_run",
 )
+PRIORITIES = {"normal": 0, "critical": 1, "emergency": 2}
 
 
 class Failure(Exception):
@@ -47,14 +49,24 @@ class Failure(Exception):
 
 
 def parser():
-    p = argparse.ArgumentParser(prog="notify-jas")
+    p = argparse.ArgumentParser(
+        prog="notify-jas",
+        description="Priority defaults to config priority, or normal when unset.",
+    )
     p.add_argument("--title", help="default: hostname")
     message = p.add_mutually_exclusive_group()
     message.add_argument("--message")
     message.add_argument("--message-file", help="path, or - for stdin")
     priority = p.add_mutually_exclusive_group()
-    priority.add_argument("--critical", action="store_true", help="priority 1")
-    priority.add_argument("--emergency", action="store_true", help="priority 2")
+    priority.add_argument(
+        "--normal", action="store_true", help="priority 0; override the config"
+    )
+    priority.add_argument(
+        "--critical", action="store_true", help="priority 1; override the config"
+    )
+    priority.add_argument(
+        "--emergency", action="store_true", help="priority 2; override the config"
+    )
     p.add_argument("--url")
     p.add_argument("--url-title")
     p.add_argument("--retry", type=int, help="emergency only; default 60")
@@ -183,7 +195,19 @@ def config_path(args):
     return Path(chosen).expanduser() if chosen else CONFIG
 
 
-def load_config(path):
+def setting_error(name, value):
+    """Why an optional config setting is unusable, or None if it is fine."""
+    if name == "device" and (not isinstance(value, str) or not value):
+        return "config device must be a non-empty string"
+    if name in ("retry", "expire") and type(value) is not int:
+        return f"config {name} must be an integer"
+    if name == "priority" and (not isinstance(value, str) or value not in PRIORITIES):
+        return "config priority must be normal, critical, or emergency"
+    return None
+
+
+def read_config(path):
+    """Parse a private config file without checking its settings."""
     try:
         with open(path, "rb") as handle:
             # Check the file that was opened, not whatever the path names later.
@@ -194,19 +218,22 @@ def load_config(path):
                 raise Failure(
                     3, "config must not be accessible to group or others (chmod 600)"
                 )
-            cfg = tomllib.load(handle)
+            return tomllib.load(handle)
     except OSError:
         raise Failure(3, "config missing or unreadable") from None
     except ValueError:  # invalid TOML or not UTF-8
         raise Failure(3, "invalid config") from None
+
+
+def load_config(path):
+    cfg = read_config(path)
     for name in ("token", "user"):
         if not isinstance(cfg.get(name), str) or not cfg[name]:
             raise Failure(3, "config missing credentials")
-    if "device" in cfg and (not isinstance(cfg["device"], str) or not cfg["device"]):
-        raise Failure(3, "config device must be a non-empty string")
-    for name in ("retry", "expire"):
-        if name in cfg and type(cfg[name]) is not int:
-            raise Failure(3, f"config {name} must be an integer")
+    # priority is checked when sending: a bad one must not stop check or cancel.
+    for name in ("device", "retry", "expire"):
+        if name in cfg and (error := setting_error(name, cfg[name])):
+            raise Failure(3, error)
     return cfg
 
 
@@ -226,12 +253,16 @@ def configure(path):
     if not KEY.fullmatch(token) or not KEY.fullmatch(user):
         raise Failure(2, "token and user key must be letters and digits only")
     try:
-        previous = load_config(path)
+        previous = read_config(path)
     except Failure:
         previous = {}
     values = {"token": token, "user": user}
-    for name in ("device", "retry", "expire"):
-        if name in previous:
+    for name in ("device", "retry", "expire", "priority"):
+        if name not in previous:
+            continue
+        if error := setting_error(name, previous[name]):
+            print(f"Not keeping {name}: {error}", file=sys.stderr)
+        else:
             values[name] = previous[name]
     text = "".join(f"{key} = {json.dumps(value)}\n" for key, value in values.items())
     try:
@@ -264,11 +295,26 @@ def read_message(args):
         raise Failure(2, "could not read message file") from None
 
 
+def flag_priority(args):
+    """The priority a command-line flag asks for, or None."""
+    return next((n for name, n in PRIORITIES.items() if getattr(args, name)), None)
+
+
+def effective_priority(args, cfg):
+    """The flag's priority, else the configured default."""
+    configured = cfg.get("priority", "normal")
+    if error := setting_error("priority", configured):
+        raise Failure(3, error)
+    flag = flag_priority(args)
+    return PRIORITIES[configured] if flag is None else flag
+
+
 def message_values(args, cfg):
     """Validate the send options and return the API fields, without credentials."""
+    args.priority = priority = effective_priority(args, cfg)
     for name in ("retry", "expire"):
-        if getattr(args, name) is not None and not args.emergency:
-            raise Failure(2, f"--{name} is only valid with --emergency")
+        if getattr(args, name) is not None and priority != 2:
+            raise Failure(2, f"--{name} is only valid with emergency priority")
     if args.url_title is not None and not args.url:
         raise Failure(2, "--url-title requires --url")
     message = read_message(args)
@@ -277,7 +323,7 @@ def message_values(args, cfg):
     values = {
         "title": socket.gethostname() if args.title is None else args.title,
         "message": message,
-        "priority": 2 if args.emergency else 1 if args.critical else 0,
+        "priority": priority,
     }
     if args.url:
         values["url"] = args.url
@@ -298,7 +344,7 @@ def message_values(args, cfg):
             raise Failure(2, f"{name} is not valid UTF-8") from None
     if "device" in cfg:
         values["device"] = cfg["device"]
-    if args.emergency:
+    if priority == PRIORITIES["emergency"]:
         retry = args.retry if args.retry is not None else cfg.get("retry", 60)
         expire = args.expire if args.expire is not None else cfg.get("expire", 600)
         if retry < 30 or not 1 <= expire <= 10800 or expire // retry > 50:
@@ -336,7 +382,10 @@ def send(args, cfg, secrets):
     if args.json:
         print(json.dumps({**output, "dry_run": True} if args.dry_run else output))
     elif args.dry_run:
-        print("Dry run: input is valid; nothing sent")
+        level = next(
+            name for name, value in PRIORITIES.items() if value == values["priority"]
+        )
+        print(f"Dry run: priority {level}; input is valid; nothing sent")
     elif output["receipt"]:
         print(f"Accepted by Pushover; receipt: {output['receipt']}")
     else:
@@ -408,7 +457,8 @@ def report_failure(exc, args, secrets):
     if args.json:
         priority = None
         if not args.command:
-            priority = 2 if args.emergency else 1 if args.critical else 0
+            # None when it failed before the configured default was known.
+            priority = getattr(args, "priority", flag_priority(args))
         print(
             json.dumps(
                 redact(

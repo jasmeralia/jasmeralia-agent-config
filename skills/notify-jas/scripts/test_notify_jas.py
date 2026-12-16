@@ -193,6 +193,82 @@ class SendTests(Base):
         sent = fields("--emergency", "--retry", "30", "--expire", "90")
         self.assertEqual((sent["retry"], sent["expire"]), ("30", "90"))
 
+    def test_configured_priority_and_explicit_overrides(self):
+        server = self.server()
+        self.write_config('priority = "emergency"\nretry = 30\nexpire = 60\n')
+        code, _, err = self.invoke("--message", "x", api=server.url)
+        self.assertEqual(code, 0, err)
+        fields = dict(urllib.parse.parse_qsl(server.seen[-1][2]))
+        self.assertEqual(
+            (fields["priority"], fields["retry"], fields["expire"]),
+            ("2", "30", "60"),
+        )
+        server.seen.clear()
+        code, _, err = self.invoke(
+            "--message", "x", "--retry", "40", "--expire", "80", api=server.url
+        )
+        self.assertEqual(code, 0, err)
+        fields = dict(urllib.parse.parse_qsl(server.seen[-1][2]))
+        self.assertEqual(
+            (fields["priority"], fields["retry"], fields["expire"]),
+            ("2", "40", "80"),
+        )
+
+        server.seen.clear()
+        code, _, err = self.invoke("--message", "x", "--normal", api=server.url)
+        self.assertEqual(code, 0, err)
+        fields = dict(urllib.parse.parse_qsl(server.seen[-1][2]))
+        self.assertEqual(fields["priority"], "0")
+        self.assertNotIn("retry", fields)
+
+        server.seen.clear()
+        code, out, err = self.invoke("--message", "x", "--dry-run", "--json")
+        self.assertEqual(code, 0, err)
+        self.assertEqual(json.loads(out)["priority"], 2)
+        self.assertEqual(server.seen, [])
+
+    def test_every_flag_overrides_every_configured_priority(self):
+        server = self.server()
+        flags = {"normal": "0", "critical": "1", "emergency": "2"}
+        for configured in flags:
+            self.write_config(f'priority = "{configured}"\n')
+            for flag, expected in flags.items():
+                with self.subTest(configured=configured, flag=flag):
+                    server.seen.clear()
+                    code, _, err = self.invoke(
+                        "--message", "x", f"--{flag}", api=server.url
+                    )
+                    self.assertEqual(code, 0, err)
+                    [(*_, body)] = server.seen
+                    sent = dict(urllib.parse.parse_qsl(body))
+                    self.assertEqual(sent["priority"], expected)
+                    self.assertEqual("retry" in sent, flag == "emergency")
+
+    def test_json_failure_reports_only_a_known_priority(self):
+        server = self.server(status=400)
+        self.write_config('priority = "critical"\n')
+        code, out, _ = self.invoke("--message", "x", "--json", api=server.url)
+        self.assertEqual((code, json.loads(out)["priority"]), (4, 1))
+        for extra, expected in (([], None), (["--critical"], 1)):
+            code, out, _ = self.invoke(
+                "--message", "x", "--json", *extra, config=self.tmp / "absent"
+            )
+            self.assertEqual((code, json.loads(out)["priority"]), (3, expected))
+
+    def test_configured_emergency_priority_prints_receipt(self):
+        body = json.dumps({"status": 1, "receipt": RECEIPT}).encode()
+        server = self.server(body=body)
+        self.write_config('priority = "emergency"\n')
+        code, out, err = self.invoke("--message", "x", api=server.url)
+        self.assertEqual(code, 0, err)
+        self.assertIn(f"receipt: {RECEIPT}", out)
+
+    def test_dry_run_reports_configured_priority(self):
+        self.write_config('priority = "critical"\n')
+        code, out, err = self.invoke("--message", "x", "--dry-run")
+        self.assertEqual(code, 0, err)
+        self.assertIn("priority critical", out)
+
     def test_emergency_prints_receipt(self):
         body = json.dumps({"status": 1, "receipt": RECEIPT}).encode()
         server = self.server(body=body)
@@ -239,6 +315,7 @@ class ValidationTests(Base):
             ([], "one of --message"),
             (["--message", "a", "--message-file", "b"], "not allowed with"),
             (["--message", "a", "--critical", "--emergency"], "not allowed with"),
+            (["--message", "a", "--normal", "--emergency"], "not allowed with"),
             (["--message", "a", "--retry", "30"], "--retry is only valid"),
             (["--message", "a", "--expire", "60"], "--expire is only valid"),
             (["--message", "a", "--url-title", "t"], "--url-title requires"),
@@ -309,6 +386,14 @@ class ValidationTests(Base):
                     str(expire),
                 )
                 self.assertEqual(code, 0, err)
+
+    def test_configured_emergency_bounds(self):
+        for retry, expire in ((29, 600), (60, 0), (300, 10801), (30, 1530)):
+            with self.subTest(retry=retry, expire=expire):
+                self.write_config(
+                    f'priority = "emergency"\nretry = {retry}\nexpire = {expire}\n'
+                )
+                self.assert_usage_error("--message", "x", expected="invalid emergency")
 
 
 class FailureTests(Base):
@@ -496,6 +581,8 @@ class ConfigTests(Base):
             f'token = "{TOKEN}"\nuser = "{USER}"\ndevice = 1\n'.encode(),
             f'token = "{TOKEN}"\nuser = "{USER}"\nretry = "60"\n'.encode(),
             f'token = "{TOKEN}"\nuser = "{USER}"\nexpire = true\n'.encode(),
+            f'token = "{TOKEN}"\nuser = "{USER}"\npriority = "urgent"\n'.encode(),
+            f'token = "{TOKEN}"\nuser = "{USER}"\npriority = 1\n'.encode(),
         ):
             with self.subTest(content=content):
                 self.cfg.write_bytes(content)
@@ -573,6 +660,30 @@ class FollowUpTests(Base):
         self.assertEqual(code, 7)
 
 
+class ConfiguredPriorityTests(Base):
+    def test_follow_up_commands_work_whatever_the_default_priority(self):
+        server = self.server()
+        for value in ('"emergency"', '"urgent"', "2", "[]"):
+            self.write_config(f"priority = {value}\nretry = 1\n")
+            for argv in (["check"], ["receipt", RECEIPT], ["cancel", RECEIPT]):
+                with self.subTest(value=value, command=argv[0]):
+                    server.seen.clear()
+                    code, _, err = self.invoke(*argv, api=server.url)
+                    self.assertEqual(code, 0, err)
+                    self.assertEqual(len(server.seen), 1)
+
+    def test_invalid_priority_stops_every_send(self):
+        self.write_config('priority = "urgent"\n')
+        for extra in ([], ["--normal"], ["--emergency"], ["--dry-run"]):
+            with (
+                self.subTest(extra=extra),
+                patch("notify_jas.request", side_effect=AssertionError("sent")),
+            ):
+                code, _, err = self.invoke("--message", "x", *extra)
+                self.assertEqual(code, 3, err)
+                self.assertIn("config priority", err)
+
+
 class ConfigureTests(Base):
     def test_writes_private_file_and_keeps_optional_settings(self):
         target = self.tmp / "new/dir/config.toml"
@@ -580,15 +691,28 @@ class ConfigureTests(Base):
             code, _, err = self.invoke("configure", "--config", str(target))
         self.assertEqual(code, 0, err)
         self.assertEqual(target.stat().st_mode & 0o777, 0o600)
-        self.assertEqual(
-            target.read_text(), 'token = "NewToken1"\nuser = "NewUser2"\n'
-        )
-        self.write_config('device = "phone"\nretry = 40\n')
+        self.assertEqual(target.read_text(), 'token = "NewToken1"\nuser = "NewUser2"\n')
+        self.write_config('device = "phone"\nretry = 40\npriority = "critical"\n')
         with patch("getpass.getpass", side_effect=[TOKEN, USER]):
             self.assertEqual(self.invoke("configure")[0], 0)
         saved = notify_jas.load_config(self.cfg)
         self.assertEqual((saved["device"], saved["retry"]), ("phone", 40))
+        self.assertEqual(saved["priority"], "critical")
         self.assertEqual(list(self.tmp.glob(".config-*")), [])
+
+    def test_drops_only_the_invalid_settings(self):
+        for value in ('"urgent"', "1979-05-27", "{ a = 1 }"):
+            with self.subTest(value=value):
+                self.write_config(f'device = "phone"\nretry = 40\npriority = {value}\n')
+                with patch("getpass.getpass", side_effect=[TOKEN, USER]):
+                    code, _, err = self.invoke("configure")
+                self.assertEqual(code, 0, err)
+                self.assertIn("Not keeping priority", err)
+                saved = notify_jas.load_config(self.cfg)
+                self.assertEqual(
+                    saved,
+                    {"token": TOKEN, "user": USER, "device": "phone", "retry": 40},
+                )
 
     def test_replaces_a_permissive_file_with_a_private_one(self):
         self.cfg.chmod(0o644)
