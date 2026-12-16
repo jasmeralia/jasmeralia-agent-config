@@ -36,17 +36,23 @@ make install-notify                    # copy the script and skill into $HOME
 `~/.agents/skills/`. It does not run from the checkout, so rerun it to update.
 
 Send options: `--message` or `--message-file PATH|-` (one required), `--title`,
-`--url`, `--url-title`, `--critical` or `--emergency`, `--retry` and `--expire`
-(emergency only; defaults 60 and 600, and `expire`/`retry` at most 50),
-`--json`, `--dry-run`, `--timeout` and `--config`. `receipt RECEIPT` and
-`cancel RECEIPT` follow up an emergency alert. Exit codes are listed in the
-[skill](skills/notify-jas/SKILL.md).
+`--url`, `--url-title`, `--normal`, `--critical` or `--emergency`, `--retry`
+and `--expire`, `--json`, `--dry-run`, `--timeout` and `--config`. Without a
+priority flag, the configured priority applies; each flag overrides it. Retry
+and expiry are available whenever the effective priority is emergency, with
+defaults of 60 and 600 seconds and `expire`/`retry` limited to 50. `receipt
+RECEIPT` and `cancel RECEIPT` follow up an emergency alert. Exit codes are
+listed in the [skill](skills/notify-jas/SKILL.md).
 
 The config is `~/.config/notify-jas/config.toml` (override with `--config` or
-`NOTIFY_JAS_CONFIG`): `token` and `user`, plus optional `device`, `retry` and
-`expire`. It must not be accessible to group or others. That keeps out other
-users, not agents running as you. Messages pass through Pushover and Apple, so
-keep sensitive content out of them.
+`NOTIFY_JAS_CONFIG`): `token` and `user`, plus optional `device`, `priority`,
+`retry` and `expire`. `priority` accepts `normal`, `critical` or `emergency`
+and defaults to `normal`. Any other value or type is a config error for every
+send, even one with a priority flag; `check`, `receipt` and `cancel` ignore
+`priority`. `configure` keeps the optional settings that are valid and says
+which it drops. The file must not be accessible to group or others. That keeps
+out other users, not agents running as you. Messages pass through Pushover and
+Apple, so keep sensitive content out of them.
 
 Run `make test` for the tests, which use only a local fake server.
 
