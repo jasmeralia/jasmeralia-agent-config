@@ -10,51 +10,41 @@ if [[ -z "${HOME:-}" || ! -d "$HOME" ]]; then
   exit 1
 fi
 
-sources=(
-  "$repo_root/GLOBAL-AGENTS.md"
-  "$repo_root/GLOBAL-CLAUDE.md"
-  "$repo_root/GLOBAL-CODEX-HOOKS.json"
-)
+shared_source="$repo_root/GLOBAL-SHARED.md"
+agents_overlay="$repo_root/GLOBAL-AGENTS.md"
+claude_overlay="$repo_root/GLOBAL-CLAUDE.md"
+hooks_source="$repo_root/GLOBAL-CODEX-HOOKS.json"
+codex_rtk="$HOME/.codex/RTK.md"
+claude_rtk="$HOME/.claude/RTK.md"
+
+for source in "$shared_source" "$agents_overlay" "$claude_overlay" "$hooks_source" "$codex_rtk" "$claude_rtk"; do
+  if [[ ! -f "$source" ]]; then
+    echo "Missing tracked or host-local source file: $source" >&2
+    exit 1
+  fi
+done
+
 destinations=(
   "$HOME/.codex/AGENTS.md"
   "$HOME/.claude/CLAUDE.md"
   "$HOME/.codex/hooks.json"
 )
-labels=(
-  'Codex instructions'
-  'Claude instructions'
-  'Codex hooks'
-)
-
-for source in "${sources[@]}"; do
-  if [[ ! -f "$source" ]]; then
-    echo "Missing tracked source file: $source" >&2
-    exit 1
-  fi
-done
-
-# Keep each host's absolute Codex RTK include instead of copying the example.
-agents_dest=${destinations[0]}
-rtk_line="@$HOME/.codex/RTK.md"
-if [[ -e "$agents_dest" ]]; then
-  if [[ -L "$agents_dest" ]]; then
-    echo "Refusing to replace symlink: $agents_dest" >&2
-    exit 1
-  fi
-  existing_rtk=$(tail -n 1 "$agents_dest")
-  if [[ "$existing_rtk" =~ ^@/.*/\.codex/RTK\.md$ ]]; then
-    rtk_line=$existing_rtk
-  fi
-fi
-sed '$d' "${sources[0]}" > "$temp_dir/AGENTS.md"
-printf '%s\n' "$rtk_line" >> "$temp_dir/AGENTS.md"
-cp "${sources[1]}" "$temp_dir/CLAUDE.md"
-cp "${sources[2]}" "$temp_dir/hooks.json"
+labels=('Codex instructions' 'Claude instructions' 'Codex hooks')
 candidates=(
   "$temp_dir/AGENTS.md"
   "$temp_dir/CLAUDE.md"
   "$temp_dir/hooks.json"
 )
+
+cat "$shared_source" "$agents_overlay" > "${candidates[0]}"
+printf '\n' >> "${candidates[0]}"
+cat "$codex_rtk" >> "${candidates[0]}"
+
+cat "$shared_source" "$claude_overlay" > "${candidates[1]}"
+printf '\n' >> "${candidates[1]}"
+cat "$claude_rtk" >> "${candidates[1]}"
+
+cp "$hooks_source" "${candidates[2]}"
 
 changes=0
 for i in "${!destinations[@]}"; do
