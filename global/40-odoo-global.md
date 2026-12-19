@@ -8,11 +8,18 @@ that project, regardless of whether it is a GUI app or supports Windows.
 
 ## Current project routing
 
-Identify the project's actual repository or workstream before creating a task. Current project guidance:
+The active Odoo projects are:
 
+- **AI Tooling (project 9):** AI agent, provider, plugin, and tooling work, including this repository.
+- **Jas Finances (project 3):** personal finance work.
+- **Jasmeralia.com (project 4):** the Jasmeralia.com website and related services.
+- **Media Management (project 6):** media library and media-management work.
+- **Rin-City.com (project 1):** Rin-City.com site work.
 - **Storm Desktop Suite (project 5):** only GaleFling, TempestTrace, and StormFuse.
-- For other work, use the matching existing Odoo project for that product or repository. Do not put unrelated work in Storm Desktop Suite merely because it is a GUI app or supports Windows.
-- When the correct project is unclear, inspect the available Odoo projects and their descriptions before filing. Set appropriate `project.tags` on every task.
+- **Twice Burned (project 7):** Eleiri Ren'py AVN work.
+- **Winds of Storm (project 2):** Winds of Storm business and infrastructure work.
+
+Use the project matching the task's product or workstream. Do not place unrelated work in Storm Desktop Suite just because it is a GUI app or supports Windows. If a task does not clearly fit these scopes, inspect the relevant project's existing tasks or ask Morgan before filing. Always set appropriate `project.tags`.
 
 ### Closing a task requires both `stage_id` AND `state`
 
