@@ -1,5 +1,5 @@
 {
-  "name": "agent-plugins",
+  "name": "jasmeralia-agent-config",
   "plugins": [
     {
       "name": "jasmeralia-general-hooks",
