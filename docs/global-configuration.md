@@ -6,11 +6,11 @@ and that tool's host-local RTK file.
 
 | Source | Installed file | Applies to |
 |---|---|---|
-| `GLOBAL-SHARED.md` + `GLOBAL-AGENTS.md` + `~/.codex/RTK.md` | `~/.codex/AGENTS.md` | Codex |
-| `GLOBAL-SHARED.md` + `GLOBAL-CLAUDE.md` + `~/.claude/RTK.md` | `~/.claude/CLAUDE.md` | Claude Code |
-| `GLOBAL-CODEX-HOOKS.json` | `~/.codex/hooks.json` | Codex, until instruction-refresh hooks move into plugins |
+| `global/GLOBAL-SHARED.md` + `global/GLOBAL-AGENTS.md` + `~/.codex/RTK.md` | `~/.codex/AGENTS.md` | Codex |
+| `global/GLOBAL-SHARED.md` + `global/GLOBAL-CLAUDE.md` + `~/.claude/RTK.md` | `~/.claude/CLAUDE.md` | Claude Code |
+| `global/GLOBAL-CODEX-HOOKS.json` | `~/.codex/hooks.json` | Codex, until instruction-refresh hooks move into plugins |
 
-`GLOBAL-SHARED.md` holds guidance common to both tools. The two `GLOBAL-*.md`
+`global/GLOBAL-SHARED.md` holds guidance common to both tools. The two `GLOBAL-*.md`
 agent files contain only tool-specific guidance. The local RTK file is appended
 verbatim for its matching tool, so no path include or host-specific absolute home
 path is needed in the generated configuration.
@@ -27,7 +27,7 @@ path is needed in the generated configuration.
    divergence rather than overwriting it.
 4. Deploy the assembled Codex and Claude instructions on all four hosts. If rinling
    is powered off, skip it and record that it still needs deployment when available.
-5. If `GLOBAL-CODEX-HOOKS.json` changes, open `/hooks` in Codex on each host, review
+5. If `global/GLOBAL-CODEX-HOOKS.json` changes, open `/hooks` in Codex on each host, review
    the definition, and trust it. Codex records trust against the hook definition,
    so changed or untrusted hooks remain disabled until reviewed.
 6. Verify the installed files and any hook behavior after deployment. A merged
@@ -57,7 +57,7 @@ does not install a machine-wide Cursor instruction file.
 ## Plugin migration
 
 Codex's global instruction-refresh hooks are being moved from
-`GLOBAL-CODEX-HOOKS.json` into the `jasmeralia-personal-hooks` plugin. Until that
+`global/GLOBAL-CODEX-HOOKS.json` into the `jasmeralia-personal-hooks` plugin. Until that
 migration is complete and the plugin is installed, enabled, reviewed, and trusted
 on the target hosts, keep deploying and trusting the standalone hooks file as
 described above. Once migration is complete, remove this file and its standalone

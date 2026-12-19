@@ -10,10 +10,10 @@ if [[ -z "${HOME:-}" || ! -d "$HOME" ]]; then
   exit 1
 fi
 
-shared_source="$repo_root/GLOBAL-SHARED.md"
-agents_overlay="$repo_root/GLOBAL-AGENTS.md"
-claude_overlay="$repo_root/GLOBAL-CLAUDE.md"
-hooks_source="$repo_root/GLOBAL-CODEX-HOOKS.json"
+shared_source="$repo_root/global/GLOBAL-SHARED.md"
+agents_overlay="$repo_root/global/GLOBAL-AGENTS.md"
+claude_overlay="$repo_root/global/GLOBAL-CLAUDE.md"
+hooks_source="$repo_root/global/GLOBAL-CODEX-HOOKS.json"
 codex_rtk="$HOME/.codex/RTK.md"
 claude_rtk="$HOME/.claude/RTK.md"
 
