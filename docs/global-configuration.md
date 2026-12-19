@@ -12,8 +12,8 @@ all `*-global.md` and `*-codex.md` files for Codex, or all `*-global.md` and
 | `global/GLOBAL-CODEX-HOOKS.json` | `~/.codex/hooks.json` | Codex, until instruction-refresh hooks move into plugins |
 
 Each source file covers one focused topic so reviews can isolate changes. For example,
-`10-general-global.md` is shared, while `10-general-codex.md` and
-`10-general-claude.md` contain agent-specific guidance. Add a topic in its own file
+Numbered `*-global.md` files are shared; agent-specific files use `*-codex.md`
+and `*-claude.md`. See `global/README.md` for naming and ordering rules. Add a topic in its own file
 using a numbered subject prefix and the appropriate `global`, `codex`, or `claude`
 suffix. The installer sorts the selected filenames in the C locale before
 concatenating them; the generated installed outputs are assembled artifacts, not
