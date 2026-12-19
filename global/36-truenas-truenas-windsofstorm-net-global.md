@@ -37,9 +37,9 @@ Never use `docker run`, `docker restart`, or `docker start` to manage containers
 | `truenas-app start <app>` | Start after update if left stopped |
 | `truenas-app restart <app>` | Reload config changed on disk |
 
-For apps with `:latest` tags, use `pull-latest`. For pinned version tags, ask before acting. Never silently switch a pinned-tag app to `:latest`.
+For apps with `:latest` tags, use `pull-latest`. For pinned version tags, do not act unless Morgan specifically and explicitly authorizes the change. Never silently switch a pinned-tag app to `:latest`.
 
-Only Compose YAML apps (`custom_app=true`, `metadata.name="custom-app"`) may be updated without special instruction. iX App wrappers and Catalog apps require explicit instruction.
+Only Compose YAML apps (`custom_app=true`, `metadata.name="custom-app"`) may be updated without special instruction. Do not act on iX App wrappers or Catalog apps unless Morgan specifically and explicitly authorizes it.
 
 ### Remote access to home-network services goes through nginx-proxy-manager
 

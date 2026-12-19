@@ -6,6 +6,14 @@ The **Storm Desktop Suite** project (project 5) is exclusively for the three
 repos GaleFling, TempestTrace, and StormFuse. No other repo or task belongs in
 that project, regardless of whether it is a GUI app or supports Windows.
 
+## Current project routing
+
+Identify the project's actual repository or workstream before creating a task. Current project guidance:
+
+- **Storm Desktop Suite (project 5):** only GaleFling, TempestTrace, and StormFuse.
+- For other work, use the matching existing Odoo project for that product or repository. Do not put unrelated work in Storm Desktop Suite merely because it is a GUI app or supports Windows.
+- When the correct project is unclear, inspect the available Odoo projects and their descriptions before filing. Set appropriate `project.tags` on every task.
+
 ### Closing a task requires both `stage_id` AND `state`
 
 To fully close an Odoo project task, always set both fields:
