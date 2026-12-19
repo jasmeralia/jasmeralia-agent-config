@@ -45,18 +45,16 @@ Before telling Morgan an MCP tool or other capability isn't available in the cur
 
 Repo documentation (README, AGENTS.md/CLAUDE.md, docs/, config examples) must be kept up to date with code changes. When a change introduces or alters user-facing behavior (new config options, commands, sinks, env vars, etc.) and no suitable documentation exists yet, create it as part of the change rather than leaving it undocumented.
 
-## Memory vs. AGENTS.md -- write to AGENTS.md by default
+## Memory vs. AGENTS.md -- put guidance where it applies
 
-If this tool has any persistent memory/notes feature that is private to itself (not shared with the other coding agents Morgan uses), default to writing corrections, feedback, and project facts to the current repo's `AGENTS.md` (or `CLAUDE.md`) instead. Only write to a private memory feature when:
+Put repo-specific facts, conventions, and workflow guidance in that repo's `AGENTS.md` or `CLAUDE.md`. Put general cross-project knowledge and behavior guidance for a tool or service (including MCPs) in these global instruction files, so it applies regardless of which repo is open. Do not put tool-wide or MCP guidance in whichever repo happens to be open. If this tool has private persistent memory/notes, use it only for information specific to this tool that should not be shared with other agents, or when no suitable shared instruction file exists. Also use private memory when:
 
-- the content is specific to this particular tool/agent and wouldn't help the others,
-- the repo has no `AGENTS.md`/`CLAUDE.md` to update,
-- Morgan has explicitly told you to remember this rather than document it, or
-- the project is a **fork** Morgan does not own/maintain -- editing its own docs (`CLAUDE.md`/`AGENTS.md`/`README`/etc.) is out of scope unless the edit is part of a PR actually being raised in that repo right now, even when the content would otherwise qualify as tool-agnostic and belong in `AGENTS.md`/`CLAUDE.md` under the default rule above. Never add Morgan-specific environment/infra details (home network, personal proxy hosts, etc.) to a fork's docs at all, even as part of an in-flight PR.
+- Morgan has explicitly told you to remember it, or
+- the project is a **fork** Morgan does not own/maintain -- editing its own docs (`CLAUDE.md`/`AGENTS.md`/`README`/etc.) is out of scope unless the edit is part of a PR actually being raised in that repo right now, even when the content would otherwise qualify as repo-specific guidance. Never add Morgan-specific environment/infra details (home network, personal proxy hosts, etc.) to a fork's docs at all, even as part of an in-flight PR.
 
-**Why:** Morgan works across Claude, Codex, and Cursor against the same repos. A private, per-tool memory is invisible to the others -- anything saved only there benefits this one tool alone, while `AGENTS.md`/`CLAUDE.md` is read by all three, so it's the default sink for anything a future session in that codebase would benefit from knowing, regardless of which tool runs it. The fork exception exists because that logic breaks down when the repo isn't Morgan's to edit: a fork's own docs may be read by upstream maintainers or other contributors, so touching them (even with generically useful, tool-agnostic content) isn't appropriate -- memory is the right sink there instead, tool-agnostic or not.
+**Why:** Morgan works across Claude, Codex, and Cursor against the same repos. Private per-tool memory is invisible to the other agents. Repo-specific knowledge belongs with that repo; general tool/service behavior belongs in the shared global instructions. The fork exception exists because editing a fork's docs may affect upstream maintainers or other contributors.
 
-**How to apply:** Before writing to a private memory feature, ask whether a future session from a different tool working the same repo would also want to know this. If yes, it belongs in that repo's `AGENTS.md`/`CLAUDE.md` -- write there first, and only also save to memory if one of the four exceptions above applies. The shared global instructions are maintained in `jasmeralia-agent-config`; update the corresponding tracked global file there when changing them.
+**How to apply:** First decide the scope of the information. For a fact or workflow that only applies to one repository, update that repository's `AGENTS.md`/`CLAUDE.md`. For behavior that should follow agents across repositories, including tool-wide or MCP guidance, update the corresponding tracked global file in `jasmeralia-agent-config`. Use private memory only for tool-specific information, explicit requests to remember, or when no suitable shared file exists. For fork-specific repo guidance, use private memory instead of changing the fork's docs unless the documentation change is part of an active PR there.
 
 ## Fix bugs when you find them -- don't just note them
 
