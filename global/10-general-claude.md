@@ -1,6 +1,6 @@
 # Claude Code-specific instructions
 
-The shared instructions are maintained in `global/GLOBAL-SHARED.md`. This file contains Claude Code-only guidance and is appended to that shared base when installed as `~/.claude/CLAUDE.md`.
+The shared instructions are maintained in `global/10-general-global.md`. This file contains Claude Code-only guidance and is appended to that shared guidance files when installed as `~/.claude/CLAUDE.md`.
 
 ## Codex reviews always run in the background
 

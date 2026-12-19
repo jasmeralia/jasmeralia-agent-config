@@ -1,19 +1,20 @@
 # Global agent configuration
 
 This repository is the source of truth for Morgan's global agent guidance. The
-installer assembles each tool's config from one shared base, its specific overlay,
-and that tool's host-local RTK file.
+installer sorts source filenames in `global/` using the C locale, then concatenates
+all `*-global.md` and `*-codex.md` files for Codex, or all `*-global.md` and
+`*-claude.md` files for Claude. Numbered subject prefixes make section order explicit.
 
 | Source | Installed file | Applies to |
 |---|---|---|
-| `global/GLOBAL-SHARED.md` + `global/GLOBAL-AGENTS.md` + `~/.codex/RTK.md` | `~/.codex/AGENTS.md` | Codex |
-| `global/GLOBAL-SHARED.md` + `global/GLOBAL-CLAUDE.md` + `~/.claude/RTK.md` | `~/.claude/CLAUDE.md` | Claude Code |
+| `global/*-global.md` + `global/*-codex.md` + `~/.codex/RTK.md` | `~/.codex/AGENTS.md` | Codex |
+| `global/*-global.md` + `global/*-claude.md` + `~/.claude/RTK.md` | `~/.claude/CLAUDE.md` | Claude Code |
 | `global/GLOBAL-CODEX-HOOKS.json` | `~/.codex/hooks.json` | Codex, until instruction-refresh hooks move into plugins |
 
-`global/GLOBAL-SHARED.md` holds guidance common to both tools. The two `GLOBAL-*.md`
-agent files contain only tool-specific guidance. The local RTK file is appended
-verbatim for its matching tool, so no path include or host-specific absolute home
-path is needed in the generated configuration.
+For example, `10-general-global.md` is shared, while `10-general-codex.md` and
+`10-general-claude.md` contain agent-specific guidance. Add a topic by choosing a
+numbered subject prefix and the appropriate `global`, `codex`, or `claude` suffix.
+Host-local RTK guidance is appended verbatim for its matching tool.
 
 ## Change and deployment workflow
 

@@ -9,15 +9,15 @@ Morgan uses they/them pronouns. Never use he/him or she/her. Also goes by Jasmer
 ## Updating installed global configuration
 
 Do not edit installed global configuration files directly. Make changes in the
-`jasmeralia-agent-config` repository: edit `global/GLOBAL-SHARED.md` for shared
+`jasmeralia-agent-config` repository: edit `global/10-general-global.md` for shared
 guidance, or the corresponding agent overlay for tool-specific guidance. Make
 the change on a feature branch and send it through a PR. After the PR is merged,
 run `make install-global` on each host to install the updated configuration.
 
 ## Global instruction sources
 
-Shared guidance is maintained in `global/GLOBAL-SHARED.md`; agent-specific guidance is
-maintained in the corresponding overlay. The installer combines the shared base
+Shared guidance is maintained in `global/10-general-global.md`; agent-specific guidance is
+maintained in the corresponding overlay. The installer combines the shared guidance files
 with each agent's overlay and local RTK guidance. See `docs/global-configuration.md`
 for the source mapping and deployment procedure.
 

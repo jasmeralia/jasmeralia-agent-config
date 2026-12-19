@@ -10,14 +10,12 @@ if [[ -z "${HOME:-}" || ! -d "$HOME" ]]; then
   exit 1
 fi
 
-shared_source="$repo_root/global/GLOBAL-SHARED.md"
-agents_overlay="$repo_root/global/GLOBAL-AGENTS.md"
-claude_overlay="$repo_root/global/GLOBAL-CLAUDE.md"
+global_dir="$repo_root/global"
 hooks_source="$repo_root/global/GLOBAL-CODEX-HOOKS.json"
 codex_rtk="$HOME/.codex/RTK.md"
 claude_rtk="$HOME/.claude/RTK.md"
 
-for source in "$shared_source" "$agents_overlay" "$claude_overlay" "$hooks_source" "$codex_rtk" "$claude_rtk"; do
+for source in "$hooks_source" "$codex_rtk" "$claude_rtk"; do
   if [[ ! -f "$source" ]]; then
     echo "Missing tracked or host-local source file: $source" >&2
     exit 1
@@ -36,11 +34,14 @@ candidates=(
   "$temp_dir/hooks.json"
 )
 
-cat "$shared_source" "$agents_overlay" > "${candidates[0]}"
+mapfile -t codex_sources < <(LC_ALL=C printf '%s\n' "$global_dir"/*-global.md "$global_dir"/*-codex.md | LC_ALL=C sort)
+mapfile -t claude_sources < <(LC_ALL=C printf '%s\n' "$global_dir"/*-global.md "$global_dir"/*-claude.md | LC_ALL=C sort)
+
+cat "${codex_sources[@]}" > "${candidates[0]}"
 printf '\n' >> "${candidates[0]}"
 cat "$codex_rtk" >> "${candidates[0]}"
 
-cat "$shared_source" "$claude_overlay" > "${candidates[1]}"
+cat "${claude_sources[@]}" > "${candidates[1]}"
 printf '\n' >> "${candidates[1]}"
 cat "$claude_rtk" >> "${candidates[1]}"
 
