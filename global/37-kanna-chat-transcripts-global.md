@@ -40,8 +40,12 @@ grep -l "some search term" ~/.kanna/data/transcripts/*.jsonl
 jq -r 'select(.kind == "tool_call") | .tool.toolName' ~/.kanna/data/transcripts/<chatId>.jsonl
 ```
 
-Caveats: - These are live, actively-appended files -- read-only for you; never edit or
-truncate them. - Some entries (`system_init`, Claude `tool_result`) may carry a
+Caveats:
+
+- These are live, actively-appended files -- read-only for you; never edit or
+truncate them.
+- Some entries (`system_init`, Claude `tool_result`) may carry a
 `debugRaw` field with the raw provider payload; ignore it unless you specifically need
-the unprocessed wire format -- it's noisy. - A chat can be large; prefer `jq`/`grep`
+the unprocessed wire format -- it's noisy.
+- A chat can be large; prefer `jq`/`grep`
 streaming over loading a whole file into context at once.

@@ -6,6 +6,7 @@ variable named `status`; those cases are enforced by the hook. Two uncovered cas
 remain:
 
 - `rake`, `brake`, and `bin/rake` use a `noglob` alias. Use `command rake` if an
-  argument needs shell-side wildcard expansion. - Use `shellcheck` to validate shell
+  argument needs shell-side wildcard expansion.
+- Use `shellcheck` to validate shell
   scripts, not `bash -n`, which only checks syntax. Run `shellcheck <script>` after
   editing a shell script.

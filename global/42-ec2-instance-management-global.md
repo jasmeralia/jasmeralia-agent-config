@@ -11,13 +11,16 @@
 
 ### gelfling (production instance)
 - Always ask for explicit confirmation before stopping, rebooting, or making any power
-  state change to gelfling. - Never power off gelfling under any circumstance without
+  state change to gelfling.
+- Never power off gelfling under any circumstance without
   prior approval.
 
 ### Terminating instances
 - **Never terminate an EC2 instance.** Termination is destructive and unrecoverable. It
   requires explicit human execution via the AWS console (`aws ec2 terminate-instances`
-  manual CLI invocation). - If termination is actually justified, contact Morgan
-  directly to execute it -- do not attempt it from an agent. - Use "stop"
+  manual CLI invocation).
+- If termination is actually justified, contact Morgan
+  directly to execute it -- do not attempt it from an agent.
+- Use "stop"
   (`scripts/rinling-power.sh down`) for reversible shutdown; reserve "terminate" only
   for scenarios where the instance is truly meant to be deleted permanently.
