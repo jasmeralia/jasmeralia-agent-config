@@ -11,9 +11,13 @@ all `*-global.md` and `*-codex.md` files for Codex, or all `*-global.md` and
 | `global/*-global.md` + `global/*-claude.md` + `~/.claude/RTK.md` | `~/.claude/CLAUDE.md` | Claude Code |
 | `global/GLOBAL-CODEX-HOOKS.json` | `~/.codex/hooks.json` | Codex, until instruction-refresh hooks move into plugins |
 
-For example, `10-general-global.md` is shared, while `10-general-codex.md` and
-`10-general-claude.md` contain agent-specific guidance. Add a topic by choosing a
-numbered subject prefix and the appropriate `global`, `codex`, or `claude` suffix.
+Each source file covers one focused topic so reviews can isolate changes. For example,
+`10-general-global.md` is shared, while `10-general-codex.md` and
+`10-general-claude.md` contain agent-specific guidance. Add a topic in its own file
+using a numbered subject prefix and the appropriate `global`, `codex`, or `claude`
+suffix. The installer sorts the selected filenames in the C locale before
+concatenating them; the generated installed outputs are assembled artifacts, not
+editable source files.
 Host-local RTK guidance is appended verbatim for its matching tool.
 
 ## Change and deployment workflow

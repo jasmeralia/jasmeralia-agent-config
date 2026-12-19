@@ -82,8 +82,9 @@ for the disposable Git fixture tests (requires `bwrap`).
 ## Global agent configuration
 
 Numbered `global/*-global.md`, `global/*-codex.md`, and `global/*-claude.md`
-files provide ordered global instruction sources; `global/GLOBAL-CODEX-HOOKS.json`
-tracks Codex hooks. These were previously maintained in `rincity-infra`.
+files provide ordered, individually scoped topic sources; the installer assembles
+them into generated instruction files. `global/GLOBAL-CODEX-HOOKS.json` tracks Codex
+hooks. These were previously maintained in `rincity-infra`.
 See [the global configuration deployment guide](docs/global-configuration.md)
 for the source-of-truth workflow and host-copy rules.
 
