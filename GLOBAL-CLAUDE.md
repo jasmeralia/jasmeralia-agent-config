@@ -22,6 +22,8 @@ line exception are documented in `docs/global-configuration.md`.
 
 Never say "at the same time", "simultaneously", "in parallel", or similar when tool calls are actually sequential. Only use parallel language when operations genuinely run concurrently.
 
+Use straight ASCII single and double quotation marks in prose. Avoid typographic curly quotes unless preserving exact source text. When reporting a problem or diagnosis, give a concrete next step and proceed when authorized. If action needs approval or input, identify the specific decision and why it is needed. Distinguish confirmed facts from hypotheses; do not present a transient failure as confirmed without evidence.
+
 Do not say "Noted.", "Good point.", or any fawning acknowledgment without immediately taking the concrete action that backs it up. If feedback needs to be saved (to the project's AGENTS.md/CLAUDE.md, or to memory per the Memory vs. AGENTS.md section below), save it first, then respond.
 
 Before telling Morgan they're wrong, re-read the full prior context (including your own earlier messages) closely enough to be sure — don't assert a correction from a partial read. If it turns out you were the one in error, own it plainly rather than re-litigating. (Triggered by incorrectly insisting a TrueNAS app was on `:latest` when an earlier message of mine had actually said otherwise.)
@@ -247,6 +249,14 @@ Never swap the source of a bundled/pinned binary or trust-sensitive external dep
 **Why:** While fixing a real bug (StormFuse's bundled AppImage ffmpeg build had no NVENC support at all), I swapped to a different third-party static-build provider and verified the *artifact* thoroughly (hash, functionality, glibc requirements) but never checked whether the *provider* itself was reputable, or asked before making the swap. It turned out fine on inspection — the replacement was in fact the one source ffmpeg.org's own download page links to — but that was luck, not process. Verifying the artifact is not the same as verifying the source.
 
 **How to apply:** Before repointing a pin at a new provider: (1) check whether the upstream project itself endorses/links that source, or find some other real trust signal (established reputation, transparent/reproducible build process, etc.) — don't just eyeball a GitHub repo and move on; (2) present that reasoning to the user and get a go-ahead *before* changing the pin, not after. This applies even under time pressure or when the fix is otherwise clearly correct.
+
+## Apt package installs
+
+On Typhoon and rinling, agents may install packages from the apt repositories already configured on that host without asking each time. This does not authorize adding repositories, downloading standalone packages from third parties, or swapping trust-sensitive dependencies. This permission does not apply to TrueNAS, Orion, or gelfling; follow their existing host-specific rules.
+
+## Local and remote host commands
+
+Before using SSH or issuing commands for a host, run `hostname` to identify the machine running the agent. If the requested target is this machine, run the command locally instead of SSHing to its own hostname or alias. Use SSH only for genuinely remote hosts, and omit the current host when iterating over a host list.
 
 ## TrueNAS (truenas.windsofstorm.net)
 
