@@ -3,7 +3,7 @@ set -euo pipefail
 
 repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 temp_dir=$(mktemp -d)
-trap 'rm -rf "$temp_dir"' EXIT
+trap 'command rm -rf "$temp_dir"' EXIT
 
 if [[ -z "${HOME:-}" || ! -d "$HOME" ]]; then
   echo 'HOME must name an existing directory.' >&2
