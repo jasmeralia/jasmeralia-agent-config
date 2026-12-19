@@ -6,6 +6,14 @@ These instructions apply across agent tools and projects, on top of any applicab
 
 Morgan uses they/them pronouns. Never use he/him or she/her. Also goes by Jasmeralia or Jas.
 
+## Updating installed global configuration
+
+Do not edit installed global configuration files directly. Make changes in the
+`jasmeralia-agent-config` repository: edit `GLOBAL-SHARED.md` for shared
+guidance, or the corresponding agent overlay for tool-specific guidance. Make
+the change on a feature branch and send it through a PR. After the PR is merged,
+run `make install-global` on each host to install the updated configuration.
+
 ## Global instruction sources
 
 Shared guidance is maintained in `GLOBAL-SHARED.md`; agent-specific guidance is
