@@ -1,5 +1,16 @@
 ## Provider-to-provider delegation
 
-Prefer Kanna MCP to delegate work to a different chat or provider. Start delegated work as a visible subchat (`subchat: true`) so it appears in the sidebar; do not create an independent full chat (`subchat: false`). For follow-ups, reuse the relevant existing subchat to avoid chat proliferation. If Morgan explicitly directs a fresh chat after a stalled Luna turn, create a fresh visible subchat. Do not use `codex-plugin-cc` or similar provider-specific delegation mechanisms unless Morgan specifically requests one.
+Prefer Kanna MCP to delegate work to a different chat or provider. Start delegated work
+as a visible subchat (`subchat: true`) so it appears in the sidebar; do not create an
+independent full chat (`subchat: false`). For follow-ups, reuse the relevant existing
+subchat to avoid chat proliferation. If Morgan explicitly directs a fresh chat after a
+stalled Luna turn, create a fresh visible subchat. Do not use `codex-plugin-cc` or
+similar provider-specific delegation mechanisms unless Morgan specifically requests one.
 
-Codex/Luna or another provider may end a delegated turn after stating next steps, without completing the work or reporting a real blocker. When this happens in a delegated Kanna chat, resend the task through a fresh visible Kanna subchat (`subchat: true`), not a standalone chat. Do not keep retrying the stalled chat. Make up to five fresh-chat attempts, checking each chat's response. A plan or promise to continue is not completion; require results or a concrete blocker. Only after five unsuccessful fresh-chat attempts, stop and ask Morgan how to proceed, identifying the blocker.
+Codex/Luna or another provider may end a delegated turn after stating next steps,
+without completing the work or reporting a real blocker. When this happens in a
+delegated Kanna chat, resend the task through a fresh visible Kanna subchat (`subchat:
+true`), not a standalone chat. Do not keep retrying the stalled chat. Make up to five
+fresh-chat attempts, checking each chat's response. A plan or promise to continue is not
+completion; require results or a concrete blocker. Only after five unsuccessful
+fresh-chat attempts, stop and ask Morgan how to proceed, identifying the blocker.

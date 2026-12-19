@@ -10,6 +10,6 @@ stable from the start instead of expanding as new directories are scanned. Prefe
 rsync -a --partial --no-inc-recursive --info=progress2 <source> <destination>
 ```
 
-Expect a longer silent discovery phase and higher memory use before copying begins.
-For monitored transfers of ordinary project or media trees, the accurate progress
-report is worth that tradeoff.
+Expect a longer silent discovery phase and higher memory use before copying begins. For
+monitored transfers of ordinary project or media trees, the accurate progress report is
+worth that tradeoff.
