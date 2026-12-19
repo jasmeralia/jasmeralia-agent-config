@@ -1,4 +1,4 @@
-.PHONY: all lint lint-shell lint-python lint-json lint-yaml validate test install-notify
+.PHONY: all lint lint-shell lint-python lint-json lint-yaml validate test install-notify install-global
 
 PLUGINS := $(wildcard plugins/*)
 VENV := .venv
@@ -47,6 +47,9 @@ validate:
 
 test:
 	python3 -m unittest discover -s skills/notify-jas/scripts -p 'test_*.py'
+
+install-global:
+	./scripts/install-global-config.sh
 
 # Copies (not links into the working tree) so a branch switch cannot break
 # alerting. Refuses to write through or over anything it would not have created.

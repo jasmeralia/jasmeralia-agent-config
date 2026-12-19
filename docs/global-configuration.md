@@ -38,6 +38,21 @@ The files at the repository root install to these host locations:
 The host-specific Codex include is required because TrueNAS has no
 `/home/morgan` path. Keep it intact during both manual copies and automation.
 
+## Install on the current host
+
+From this repository checkout, run:
+
+```bash
+make install-global
+```
+
+The target installs the two instruction files and the standalone Codex hooks on
+the current host only. It uses `$HOME` to set the Codex RTK include when no
+installed include exists, and preserves an existing host-specific include. It
+shows diffs before replacing files and requires interactive confirmation; it
+refuses symlink destinations. Review the diff for local changes before
+confirming. Run the target separately on each host after the change is merged.
+
 ## Plugin migration
 
 Codex's global instruction-refresh hooks are being moved from
