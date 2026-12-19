@@ -1,11 +1,22 @@
 ## Git workflow
 
-Never push commits directly to `master`. All changes go through a feature branch and PR:
-1. `git checkout -b feat/short-description`
-2. Commit, then `git push -u origin <branch>`
-3. `gh pr create`
-4. Merge with `gh pr merge --squash` (default; see below)
-5. Watch the resulting GHA run before reporting done
+Commit changes by default, even when pushing or opening a PR must wait. Morgan may
+explicitly direct otherwise. Prefer a clean git state before review so the changes
+are easy to inspect or revert.
+
+Choose the delivery workflow by repository type:
+
+- **Public/shared repositories Morgan maintains:** use a feature branch and PR:
+  1. `git checkout -b feat/short-description`
+  2. Commit, then `git push -u origin <branch>`
+  3. `gh pr create`
+  4. Merge with `gh pr merge --squash` (default; see below)
+  5. Watch the resulting GHA run before reporting done
+- **Private repositories:** commit and push directly to `master`; a PR is not
+  required.
+- **Fork repositories:** ask Morgan whether the changes should go to a branch or
+  `master`. Never raise a PR against the upstream repository unless Morgan explicitly
+  requests it.
 
 After merging any PR, switch the working copy back to master and pull: `git checkout master && git pull`. Then use `gh run watch` to monitor the GitHub Actions run to completion in real time. Do not use `gh run list` retroactively as a substitute -- watching it succeed is not the same as observing it already finished.
 
@@ -38,9 +49,3 @@ or a stale PR snapshot is not enough to make that diagnosis.
 `codecov/project` and `codecov/patch` were posted roughly 50 seconds later. I mistook a
 review request for the blocker while those required Codecov checks were still pending;
 after the checks arrived, both passed and the merge state became clean.
-
-### Private repos: push directly to master, no PR
-
-The feature-branch-and-PR workflow above applies to public/shared repos. For a
-**private** repository, push commits directly to `master` instead -- do not create a
-branch or PR unless the user specifically asks for one in that instance.

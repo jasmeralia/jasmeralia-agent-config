@@ -18,7 +18,7 @@ After Codex reports done: treat any test-weakening (loosened assertions, softene
 
 ### Never have Codex perform git write operations
 
-When delegating implementation work to Codex, do not instruct it to create branches, commit, push, or open PRs. Read-only git commands (`git status`, `git diff`, `git log`, etc.) are fine for Codex to run as part of its own investigation, but all git *write* operations are Claude's responsibility, done after reviewing Codex's diff: create the feature branch, stage, commit, push, and open the PR per the Git workflow section above.
+When delegating implementation work to Codex, do not instruct it to create branches, commit, push, or open PRs. Read-only git commands (`git status`, `git diff`, `git log`, etc.) are fine for Codex to run as part of its own investigation, but all git *write* operations are Claude's responsibility, done after reviewing Codex's diff: stage and commit, then follow the repository-appropriate branch, push, and PR workflow in the Git workflow section above.
 
 ### Always surface the live log path when delegating to Codex
 

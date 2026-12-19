@@ -24,8 +24,8 @@ Host-local RTK guidance is appended verbatim for its matching tool.
 
 1. Edit the tracked source files in this repository. Do not edit an installed copy
    and copy the change back into the repository.
-2. Use a feature branch and pull request. Merge the reviewed change before
-   deploying it.
+2. Follow the repository-appropriate Git workflow in
+   `global/30-git-workflow-global.md`. Merge reviewed PR changes before deploying.
 3. On typhoon, TrueNAS, gelfling, and rinling, compare the installed files with the
    assembled versions before replacing them. If an installed copy has changes that
    are absent from the repository or local RTK source, stop and report the
