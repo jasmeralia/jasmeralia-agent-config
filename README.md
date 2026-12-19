@@ -1,4 +1,4 @@
-# agent-plugins
+# jasmeralia-agent-config
 
 Morgan/Jasmeralia's Claude Code / Codex / Cursor hook conventions, packaged
 as installable plugins, plus standalone skills for code review and push notifications.
@@ -79,6 +79,13 @@ it verifies the checked-out head and reviews committed changes against the
 PR's base. Run `python3 skills/gemini-adversarial-review/scripts/test_review.py`
 for the disposable Git fixture tests (requires `bwrap`).
 
+## Global agent configuration
+
+`GLOBAL-AGENTS.md`, `GLOBAL-CLAUDE.md`, and `GLOBAL-CODEX-HOOKS.json` are the
+tracked global configuration sources previously maintained in `rincity-infra`.
+See [the global configuration deployment guide](docs/global-configuration.md)
+for the source-of-truth workflow and host-copy rules.
+
 ## Cross-ecosystem support
 
 This repo is a marketplace for three agent ecosystems, each with its own
@@ -101,7 +108,7 @@ than guessed at - see each plugin's README for specifics.
 **Claude Code:**
 ```
 /plugin marketplace add <this-repo-url-or-path>
-/plugin install jasmeralia-general-hooks@agent-plugins
+/plugin install jasmeralia-general-hooks@jasmeralia-agent-config
 ```
 
 **Codex:** add this repo as a local marketplace catalog per Codex's plugin

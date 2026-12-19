@@ -1,0 +1,29 @@
+{
+  "description": "Global Codex hooks for refreshing instruction context.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "input=$(cat)\nsid=$(printf '%s' \"$input\" | jq -r '.session_id // \"unknown\"')\nstate_dir=\"$HOME/.codex/hook-state\"\nmkdir -p \"$state_dir\" 2>/dev/null\nglobal_md=\"$HOME/.codex/AGENTS.md\"\nif [ -f \"$global_md\" ]; then\n  cur_hash=$( (sha256sum \"$global_md\" 2>/dev/null || shasum -a 256 \"$global_md\" 2>/dev/null) | cut -d' ' -f1)\n  printf '%s' \"$cur_hash\" > \"$state_dir/agents-md-hash-$sid\" 2>/dev/null\nfi\n",
+            "statusMessage": "Recording global AGENTS.md baseline..."
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "input=$(cat)\nc=$(printf '%s' \"$input\" | jq -r '.tool_input.command // empty')\nsid=$(printf '%s' \"$input\" | jq -r '.session_id // \"unknown\"')\nis_git_pull=0\nif printf '%s' \"$c\" | grep -Eq '(^|[^A-Za-z0-9_-])git([[:space:]]+-[A-Za-z-]+([[:space:]]+[^[:space:]]+)?)*[[:space:]]+pull([^A-Za-z0-9_-]|$)'; then\n  is_git_pull=1\nfi\nctx=\"\"\nif [ \"$is_git_pull\" = \"1\" ]; then\n  ctx=\"A git pull just ran. If this directory has an AGENTS.md, re-read the applicable instructions before continuing on anything they cover, since the pull may have brought in new or revised guidance that supersedes what is already in context.\"\nfi\nglobal_md=\"$HOME/.codex/AGENTS.md\"\nstate_dir=\"$HOME/.codex/hook-state\"\nmkdir -p \"$state_dir\" 2>/dev/null\nstate_file=\"$state_dir/agents-md-hash-$sid\"\nif [ -f \"$global_md\" ]; then\n  cur_hash=$( (sha256sum \"$global_md\" 2>/dev/null || shasum -a 256 \"$global_md\" 2>/dev/null) | cut -d' ' -f1)\n  old_hash=\"\"\n  [ -f \"$state_file\" ] && old_hash=$(cat \"$state_file\" 2>/dev/null)\n  if [ -n \"$old_hash\" ] && [ \"$cur_hash\" != \"$old_hash\" ]; then\n    content=$(cat \"$global_md\")\n    header=\"$global_md (global user-level instructions) changed on disk since this session started -- the content below is CURRENT and supersedes anything from that file already in context. Detected deterministically via hash comparison, not inferred, so treat as authoritative regardless of whether the triggering command seems repo-related:\"\n    note=$(printf '%s\\n\\n---\\n%s\\n---' \"$header\" \"$content\")\n    if [ -n \"$ctx\" ]; then ctx=$(printf '%s\\n\\n%s' \"$ctx\" \"$note\"); else ctx=\"$note\"; fi\n  fi\n  printf '%s' \"$cur_hash\" > \"$state_file\" 2>/dev/null\nfi\nif [ -n \"$ctx\" ]; then\n  jq -n --arg ctx \"$ctx\" '{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolUse\",\"additionalContext\":$ctx}}'\nfi\n",
+            "statusMessage": "Checking for AGENTS.md updates...",
+            "additionalContextLimit": 12000
+          }
+        ]
+      }
+    ]
+  }
+}
