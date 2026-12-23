@@ -25,8 +25,9 @@ Each plugin's own README documents its hooks and any cross-ecosystem gaps.
 (Claude Code, Codex, Cursor) through setting up a new repository under the
 `jasmeralia` GitHub account or on Morgan's Gitea: a `master` default branch,
 `.gitignore`, `README.md`, `AGENTS.md`, `CLAUDE.md`, `LICENSE`, and on GitHub
-`CODEOWNERS`, Dependabot and alerts, Codecov, CodeQL (public only), secrets,
-required checks, Dependabot auto-merge and alert-monitor coverage. It is not for
+`CODEOWNERS`, Dependabot and alerts, Codecov, CodeQL (public; private only when
+Morgan asks and confirms), secrets, required checks, Dependabot auto-merge and
+alert-monitor coverage. It is not for
 forks or other accounts. The templates it copies are in
 [`references/`](skills/new-jas-git-repo/references).
 

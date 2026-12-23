@@ -41,11 +41,11 @@ Gitea repositories count as private.
 | Dependabot config, dependency graph, alerts | yes | yes | no |
 | Alert-monitor coverage | yes | yes | no |
 | Codecov | yes | yes | no |
-| CodeQL | yes | no | no |
+| CodeQL | yes | only on request (step 5) | no |
 | Required checks and Dependabot auto-merge | yes | ask first (step 8) | no |
 
-Private repositories get no CodeQL unless Morgan explicitly authorizes GitHub Code
-Security spending. Never say or imply a private repository is being code scanned.
+Private repositories get no CodeQL by default (opt-in: step 5). Never say or imply a
+private repository is being code scanned unless an analysis of it has been verified.
 
 ## Order
 
@@ -77,8 +77,16 @@ gh api "repos/$R" --jq .default_branch      # must print master
 If it prints another name, rename that branch with
 `gh api -X POST "repos/$R/branches/<name>/rename" -f new_name=master`.
 
-For Gitea, create the repository with `master` as its default branch, and confirm that in
-its settings after the first push.
+For Gitea, create an empty repository owned by `morgan`, with `master` as its default
+branch and no auto-initialization. The host is reachable only from the home network.
+Replace `<repo>` inside the quotes:
+
+```sh
+repo='<repo>'
+git remote add origin "ssh://git@truenas.windsofstorm.net:30009/morgan/$repo.git"
+```
+
+After the first push, confirm the default branch in the repository's settings.
 
 ## 2. Required files
 
@@ -143,7 +151,13 @@ A failed upload does not fail the job by default, so read that step's log on the
 run and confirm the report appears on Codecov. If nothing in the repository produces
 coverage, tell Morgan instead of adding an upload that sends nothing.
 
-## 5. CodeQL (public)
+## 5. CodeQL (public; private only on request)
+
+Private repositories skip CodeQL by default. If Morgan later asks for it on one, enable it
+only after Morgan confirms, and then the same way as for a public repository: this step,
+the first-analysis check in step 7 and the required checks in step 8 (still asking first,
+as step 8 says for private repositories). If GitHub reports that code scanning is
+unavailable for the repository, tell Morgan and leave CodeQL off.
 
 Use a GitHub Actions workflow, **not** default setup: default setup cannot exclude
 Dependabot pull requests. Copy `references/codeql.yml` to
