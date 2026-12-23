@@ -1,5 +1,14 @@
 ## Provider-to-provider delegation
 
+Do not delegate work through Cursor when the selected model or route consumes
+Cursor's "Other Models" quota unless Morgan explicitly requests that for the current
+task. This applies to cursor-runner subagents, `/cursor:delegate`, Kanna chats using
+the Cursor provider, and any other route that runs work through Cursor. Determine the
+quota category from the current account's usage display in Cursor's Plan & Usage
+settings or the Cursor dashboard's Usage/Spending view. Model names and quota
+classification can change, so do not rely on a remembered model list. If the route's
+quota impact is unclear, do not dispatch it; ask Morgan before using it.
+
 Prefer Kanna MCP to delegate work to a different chat or provider. Start delegated work
 as a subchat (`subchat: true`); Kanna displays it under the main chat. Leave
 `showInSidebar` unset or false by default, and set it only if Morgan explicitly asks to
