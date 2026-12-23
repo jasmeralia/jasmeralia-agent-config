@@ -8,11 +8,12 @@ Kanna (a local coding-agent UI) stores every chat as plain JSONL under `~/.kanna
 `cat`/`jq`/`grep` -- no DB, no API needed.
 
 - `transcripts/<chatId>.jsonl` -- the actual conversation, one JSON object per line,
-  append-only. This is the file to search or replay. - `snapshot.json` -- periodic
-  compaction of projects + chats metadata (id, title, localPath, projectId, timestamps).
+  append-only. This is the file to search or replay.
+- `snapshot.json` -- periodic compaction of projects + chats metadata (id, title,
+  localPath, projectId, timestamps).
   Cross-reference this (or the live `chats.jsonl`/`projects.jsonl` logs if
-  `snapshot.json` is stale) to map a `chatId` to a project's `localPath` and title. -
-  `chats.jsonl`, `projects.jsonl`, `queued-messages.jsonl`, `turns.jsonl` -- event logs
+  `snapshot.json` is stale) to map a `chatId` to a project's `localPath` and title.
+- `chats.jsonl`, `projects.jsonl`, `queued-messages.jsonl`, `turns.jsonl` -- event logs
   for everything that *isn't* message content (renames, archive state, turn
   start/finish, etc). Rarely what you want; the transcript file is where the content
   lives.

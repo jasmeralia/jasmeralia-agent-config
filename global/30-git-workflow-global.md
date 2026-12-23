@@ -8,10 +8,10 @@ Choose the delivery workflow by repository type:
 
 - **Public/shared repositories Morgan maintains:** use a feature branch and PR: create a
   branch, commit, push it, open a PR, then merge with `gh pr merge --squash` by default
-  and watch the resulting Actions run. - **Private repositories:** commit and push
-  directly to `master`; a PR is not required. - **Fork repositories:** ask Morgan
-  whether changes should go to a branch or `master`. Never raise a PR against upstream
-  unless Morgan explicitly requests it.
+  and watch the resulting Actions run.
+- **Private repositories:** commit and push directly to `master`; a PR is not required.
+- **Fork repositories:** ask Morgan whether changes should go to a branch or `master`.
+  Never raise a PR against upstream unless Morgan explicitly requests it.
 
 If Copilot review was requested, wait for it and address its findings before merging. If
 the Copilot quota is exhausted, skip Copilot review. If a review is stalled, ask Morgan

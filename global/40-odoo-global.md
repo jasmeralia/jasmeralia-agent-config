@@ -11,13 +11,14 @@ regardless of whether it is a GUI app or supports Windows.
 The active Odoo projects are:
 
 - **AI Tooling (project 9):** AI agent, provider, plugin, and tooling work, including
-  this repository. - **Jas Finances (project 3):** personal finance work. -
-  **Jasmeralia.com (project 4):** the Jasmeralia.com website and related services. -
-  **Media Management (project 6):** media library and media-management work. -
-  **Rin-City.com (project 1):** Rin-City.com site work. - **Storm Desktop Suite (project
-  5):** only GaleFling, TempestTrace, and StormFuse. - **Twice Burned (project 7):**
-  Eleiri Ren'py AVN work. - **Winds of Storm (project 2):** Winds of Storm business and
-  infrastructure work.
+  this repository.
+- **Jas Finances (project 3):** personal finance work.
+- **Jasmeralia.com (project 4):** the Jasmeralia.com website and related services.
+- **Media Management (project 6):** media library and media-management work.
+- **Rin-City.com (project 1):** Rin-City.com site work.
+- **Storm Desktop Suite (project 5):** only GaleFling, TempestTrace, and StormFuse.
+- **Twice Burned (project 7):** Eleiri Ren'py AVN work.
+- **Winds of Storm (project 2):** Winds of Storm business and infrastructure work.
 
 Use the project matching the task's product or workstream. Do not place unrelated work
 in Storm Desktop Suite just because it is a GUI app or supports Windows. If a task does
@@ -26,8 +27,10 @@ Morgan before filing. Always set appropriate `project.tags`.
 
 ### Closing a task requires both `stage_id` AND `state`
 
-To fully close an Odoo project task, always set both fields: - `stage_id`: the project's
-Done/Completed stage ID - `state`: `"1_done"`
+To fully close an Odoo project task, always set both fields:
+
+- `stage_id`: the project's Done/Completed stage ID
+- `state`: `"1_done"`
 
 Setting only the stage leaves `state` as `"01_in_progress"`, so the task still appears
 active in Odoo despite being in the done column.

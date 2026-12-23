@@ -4,10 +4,10 @@
 
 ### rinling (test instance)
 - **Stopping rinling is a normal operation**, not an incident. It is powered down by
-  default to save AWS costs and brought up only for active development or testing. -
-  Requests to stop/power off rinling should be processed immediately without
-  confirmation using `scripts/rinling-power.sh down`. - Bring rinling back up with
-  `scripts/rinling-power.sh up`.
+  default to save AWS costs and brought up only for active development or testing.
+- Requests to stop/power off rinling should be processed immediately without
+  confirmation using `scripts/rinling-power.sh down`.
+- Bring rinling back up with `scripts/rinling-power.sh up`.
 
 ### gelfling (production instance)
 - Always ask for explicit confirmation before stopping, rebooting, or making any power
