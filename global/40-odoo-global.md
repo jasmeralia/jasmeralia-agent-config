@@ -44,6 +44,20 @@ To fully close an Odoo project task, always set both fields:
 Setting only the stage leaves `state` as `"01_in_progress"`, so the task still appears
 active in Odoo despite being in the done column.
 
+### Keep task stages in sync with implementation
+
+This workflow applies to Claude, Codex, Cursor, and other agents.
+
+Leave a task in its current stage during planning, research, and discussion. When
+implementation begins - when you start changing code, configuration, or infrastructure
+for the task - move it to that project's **In Progress** stage. Look up the project's
+stage rather than assuming stage IDs are shared between projects.
+
+When implementation is complete but the change needs longer-term monitoring before it
+can be closed, move the task to **Pending Verification** if that project has such a
+stage. If it does not, leave the task in an appropriate active stage. Close it only
+after monitoring is complete, setting both `stage_id` and `state` as described above.
+
 ### Chatter messages and comments must be HTML
 
 Always send Odoo chatter messages and comments as HTML. Plain text collapses all
