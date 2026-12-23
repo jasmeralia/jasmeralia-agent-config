@@ -32,6 +32,8 @@ Host-local RTK guidance is appended verbatim for its matching tool.
    divergence rather than overwriting it.
 4. Deploy the assembled Codex and Claude instructions on all four hosts. If rinling
    is powered off, skip it and record that it still needs deployment when available.
+   Some guidance lives in skills that install separately, such as
+   `new-github-repo-setup`: run `make install-repo-setup-skill` on the same hosts.
 5. If `global/GLOBAL-CODEX-HOOKS.json` changes, open `/hooks` in Codex on each host, review
    the definition, and trust it. Codex records trust against the hook definition,
    so changed or untrusted hooks remain disabled until reviewed.

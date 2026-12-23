@@ -1,0 +1,25 @@
+{
+  "name": "Default branch required checks",
+  "target": "branch",
+  "enforcement": "active",
+  "conditions": {
+    "ref_name": {
+      "include": ["~DEFAULT_BRANCH"],
+      "exclude": []
+    }
+  },
+  "rules": [
+    {
+      "type": "required_status_checks",
+      "parameters": {
+        "strict_required_status_checks_policy": false,
+        "do_not_enforce_on_create": false,
+        "required_status_checks": [
+          { "context": "lint", "integration_id": 15368 },
+          { "context": "Analyze (actions)", "integration_id": 15368 },
+          { "context": "Analyze (python)", "integration_id": 15368 }
+        ]
+      }
+    }
+  ]
+}

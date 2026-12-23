@@ -1,7 +1,8 @@
 # jasmeralia-agent-config
 
 Morgan/Jasmeralia's Claude Code / Codex / Cursor hook conventions, packaged
-as installable plugins, plus standalone skills for code review and push notifications.
+as installable plugins, plus standalone skills for new repository setup, code
+review and push notifications.
 
 Pattern: `hooks/hooks.json` declares the automation, `scripts/` holds
 whatever the hooks shell out to, and a marketplace manifest declares the
@@ -17,6 +18,27 @@ plugin(s) this repo distributes.
 | [`jasmeralia-nonbinary-hooks`](plugins/jasmeralia-nonbinary-hooks) | Nonbinary people/teams | Pronoun-slip guard for nonbinary people and nonbinary plugin users. |
 
 Each plugin's own README documents its hooks and any cross-ecosystem gaps.
+
+## New repository setup skill
+
+[`new-github-repo-setup`](skills/new-github-repo-setup/SKILL.md) walks any agent
+(Claude Code, Codex, Cursor) through setting up a new GitHub repository:
+`.gitignore`, Dependabot and alerts, CodeQL, Codecov, secrets, required checks,
+Dependabot auto-merge and alert-monitor coverage. It is not for forks. The
+templates it copies are in
+[`references/`](skills/new-github-repo-setup/references).
+
+```bash
+make install-repo-setup-skill
+```
+
+This copies the skill to `~/.claude/skills/` and `~/.agents/skills/` (read by
+Codex and Cursor). It does not run from the checkout, so rerun it to update. The
+global instructions point to this skill, so install it on each host where you run
+`make install-global`.
+
+Ask an agent to `set up this new repository`, or invoke `new-github-repo-setup`
+by name.
 
 ## Push notification skill
 
