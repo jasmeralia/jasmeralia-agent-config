@@ -23,13 +23,22 @@ Each plugin's own README documents its hooks and any cross-ecosystem gaps.
 
 [`new-jas-git-repo`](skills/new-jas-git-repo/SKILL.md) walks any agent
 (Claude Code, Codex, Cursor) through setting up a new repository under the
-`jasmeralia` GitHub account or on Morgan's Gitea: a `master` default branch,
-`.gitignore`, `README.md`, `AGENTS.md`, `CLAUDE.md`, `LICENSE`, and on GitHub
-`CODEOWNERS`, Dependabot and alerts, Codecov, CodeQL (public; private only when
-Morgan asks and confirms), secrets, required checks, Dependabot auto-merge and
-alert-monitor coverage. It is not for
-forks or other accounts. The templates it copies are in
-[`references/`](skills/new-jas-git-repo/references).
+`jasmeralia` GitHub account or on Morgan's Gitea. It is not for forks or other
+accounts. The minimum for every new repository:
+
+- a `master` default branch;
+- a `.gitignore` that includes `.kanna/`, a `README.md`, an `AGENTS.md`, and a
+  `CLAUDE.md` containing `@AGENTS.md`;
+- a `LICENSE`: proprietary if private, MIT if public unless Morgan directs
+  otherwise;
+- on GitHub, `CODEOWNERS`, Dependabot and alert coverage, and Codecov;
+- on GitHub, private repositories included, required checks and Dependabot
+  auto-merge, always on;
+- CodeQL on public repositories. It is off by default on private ones, and
+  enabled only when Morgan asks and confirms.
+
+The skill also covers the CI workflow, secrets and the alert monitor. The
+templates it copies are in [`references/`](skills/new-jas-git-repo/references).
 
 ```bash
 make install-new-jas-git-repo-skill

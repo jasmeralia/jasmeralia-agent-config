@@ -40,9 +40,10 @@ Gitea repositories count as private.
 | `CODEOWNERS` | yes | yes | no |
 | Dependabot config, dependency graph, alerts | yes | yes | no |
 | Alert-monitor coverage | yes | yes | no |
+| CI workflow running `make ci` | yes | yes | no |
 | Codecov | yes | yes | no |
 | CodeQL | yes | only on request (step 5) | no |
-| Required checks and Dependabot auto-merge | yes | ask first (step 8) | no |
+| Required checks and Dependabot auto-merge | yes | yes | no |
 
 Private repositories get no CodeQL by default (opt-in: step 5). Never say or imply a
 private repository is being code scanned unless an analysis of it has been verified.
@@ -69,14 +70,27 @@ gh repo create "$R" --private      # or --public
 git remote add origin "git@github.com:$R.git"
 ```
 
+Shell variables may not carry over from one call to the next, so every block below that
+uses `R` sets it again. Substitute the same name in each.
+
 After the first push (step 7), check the default branch:
 
 ```sh
+R='jasmeralia/my-repo'
 gh api "repos/$R" --jq .default_branch      # must print master
 ```
 
-If it prints another name, rename that branch with
-`gh api -X POST "repos/$R/branches/<name>/rename" -f new_name=master`.
+If it prints another name, rename that branch, with its name in `old`:
+
+```sh
+R='jasmeralia/my-repo'
+old='main'
+gh api -X POST "repos/$R/branches/$old/rename" -f new_name=master
+gh api "repos/$R" --jq .default_branch
+```
+
+The rename may not show at once. Repeat the last command until it prints `master`, and
+only then continue.
 
 For Gitea, create an empty repository owned by `morgan`, with `master` as its default
 branch and no auto-initialization. The host is reachable only from the home network.
@@ -110,7 +124,7 @@ Create these before the first commit.
   ```sh
   printf '@AGENTS.md\n' > CLAUDE.md
   ```
-- **`LICENSE`**, filling in the year:
+- **`LICENSE`**, replacing `<year>` in the template with the current year (`date +%Y`):
   - Private: `references/LICENSE-proprietary.txt`.
   - Public: `references/LICENSE-MIT.txt`, unless Morgan directs otherwise.
 - **`CODEOWNERS`** (GitHub only): copy `references/CODEOWNERS` to `.github/CODEOWNERS`.
@@ -121,24 +135,39 @@ remaining steps are GitHub only.
 
 ## 3. Dependabot, dependency graph and alerts
 
-Copy `references/dependabot.yml` to `.github/dependabot.yml` and keep one entry for each
-ecosystem the repository really uses (`github-actions`, `pip`, `uv`, `npm`, `docker`,
-`gomod`, `cargo` and so on). Check names and keys against GitHub's
+Copy `references/dependabot.yml` to `.github/dependabot.yml`. Give every manifest location
+its own entry, for each ecosystem the repository really uses (`github-actions`, `pip`,
+`uv`, `npm`, `docker`, `gomod`, `cargo` and so on), with `directory` set to where that
+manifest actually is. For example, `package.json` files in `web/` and `api/` need two
+`npm` entries, `/web` and `/api`. `github-actions` uses `/`. Check names and keys against
+GitHub's
 [options reference](https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference)
 instead of copying stale ones, and make sure the YAML parses.
 
 Enable alerts, which also enables the dependency graph:
 
 ```sh
+R='jasmeralia/my-repo'
 gh api -X PUT "repos/$R/vulnerability-alerts"
 gh api -i "repos/$R/vulnerability-alerts" | head -1          # 204 on, 404 off
 ```
 
 ## 4. CI and Codecov (public and private)
 
-Every GitHub repository, public or private, gets Codecov. It needs a CI workflow that
-runs on pull requests and on pushes to `master`. Add the upload after the tests that
-write coverage:
+Every GitHub repository, public or private, gets a CI workflow that runs `make ci` on
+pull requests and on pushes to `master`:
+
+1. Copy `references/Makefile` to `Makefile`, or add its targets to the existing one.
+   Replace the placeholder `lint` and `test` commands with the ones for the project's
+   language. `ci` runs `lint` and then `test`.
+2. Copy `references/ci.yml` to `.github/workflows/ci.yml` and add the language setup and
+   dependency installation that `make ci` needs.
+
+The job is named `ci`, and the ruleset (step 8) requires that exact context. The context
+in the ruleset must match the job name: if one changes, change the other.
+
+Codecov upload is optional until the repository has coverage. Once it does, add the
+upload after the tests that write it:
 
 ```yaml
       - name: Upload coverage to Codecov
@@ -149,16 +178,15 @@ write coverage:
 ```
 
 A failed upload does not fail the job by default, so read that step's log on the first
-run and confirm the report appears on Codecov. If nothing in the repository produces
-coverage, tell Morgan instead of adding an upload that sends nothing.
+run and confirm the report appears on Codecov. While nothing in the repository produces
+coverage, leave the upload out and tell Morgan.
 
 ## 5. CodeQL (public; private only on request)
 
 Private repositories skip CodeQL by default. If Morgan later asks for it on one, enable it
 only after Morgan confirms, and then the same way as for a public repository: this step,
-the first-analysis check in step 7 and the required checks in step 8 (still asking first,
-as step 8 says for private repositories). If GitHub reports that code scanning is
-unavailable for the repository, tell Morgan and leave CodeQL off.
+the first-analysis check in step 7 and the `Analyze` checks in step 8. If GitHub reports
+that code scanning is unavailable for the repository, tell Morgan and leave CodeQL off.
 
 Use a GitHub Actions workflow, **not** default setup: default setup cannot exclude
 Dependabot pull requests. Copy `references/codeql.yml` to
@@ -166,8 +194,8 @@ Dependabot pull requests. Copy `references/codeql.yml` to
 
 - Identifiers: `actions` (whenever there are workflows), `c-cpp`, `csharp`, `go`,
   `java-kotlin`, `javascript-typescript`, `python`, `ruby`, `rust`, `swift`.
-- After a push, `gh api "repos/$R/code-scanning/default-setup" --jq .languages` lists
-  what GitHub detects. Reading it enables nothing.
+- After a push, `gh api repos/jasmeralia/my-repo/code-scanning/default-setup --jq .languages`
+  lists what GitHub detects. Reading it enables nothing.
 - `build-mode: none` suits interpreted languages, C/C++, C#, Java and Rust. Go, Kotlin
   and Swift need `autobuild` or manual build steps, and Swift needs a macOS runner.
 
@@ -184,12 +212,21 @@ Set these before the first run. Runs that Dependabot triggers can only read the
 | Secret | Needed for | Actions store | Dependabot store |
 |---|---|---|---|
 | `CODECOV_TOKEN` | every GitHub repository | yes | yes |
-| `DEPENDABOT_MERGE_TOKEN` | auto-merge (step 9) | no | yes |
+| `DEPENDABOT_MERGE_TOKEN` | every GitHub repository, for auto-merge (step 9) | no | yes |
 
-On typhoon, feed the source files straight to `gh`. Never open, print, copy or log
-them.
+The source files are on typhoon. Check that both exist first:
 
 ```sh
+test -f ~/.config/codecov-secret && echo 'codecov: present' || echo 'codecov: missing'
+test -f ~/.config/dependabot-secret && echo 'dependabot: present' || echo 'dependabot: missing'
+```
+
+If either is missing, as on another host, stop and ask Morgan to set the GitHub secrets.
+Otherwise feed the files straight to `gh`. Never open, print, copy or log them or their
+values.
+
+```sh
+R='jasmeralia/my-repo'
 gh secret set CODECOV_TOKEN -R "$R" --app actions < ~/.config/codecov-secret
 gh secret set CODECOV_TOKEN -R "$R" --app dependabot < ~/.config/codecov-secret
 gh secret set DEPENDABOT_MERGE_TOKEN -R "$R" --app dependabot < ~/.config/dependabot-secret
@@ -208,13 +245,30 @@ Push the initial files (everything except the auto-merge workflow) with
 then confirm the runs succeeded:
 
 ```sh
+R='jasmeralia/my-repo'
 gh api "repos/$R/dependency-graph/sbom" --silent && echo ok  # 404 means disabled
 gh run list -R "$R" --branch master --json workflowName,status,conclusion,url
 ```
 
+Then verify the first Dependabot job for **each** entry in `.github/dependabot.yml`. This
+is required:
+
+```sh
+R='jasmeralia/my-repo'
+gh run list -R "$R" --event dynamic --limit 50 \
+  --json workflowName,displayTitle,status,conclusion,url \
+  --jq '.[] | select(.workflowName == "Dependabot Updates")'
+```
+
+Each entry needs a successful run whose title names its ecosystem and directory (such as
+`pip in /. - Update #...`). A missing or failed run usually means a wrong `directory` or
+ecosystem: read its log, fix the entry and check again. If no runs are listed at all,
+ask Morgan to check the Dependabot tab under Insights, Dependency graph.
+
 For a public repository, also confirm the first CodeQL analysis:
 
 ```sh
+R='jasmeralia/my-repo'
 gh api "repos/$R/code-scanning/analyses?tool_name=CodeQL&ref=refs/heads/master" \
   --jq '.[] | [.category, .error, .commit_sha] | @tsv'
 ```
@@ -224,19 +278,27 @@ column. A green workflow run alone is not enough.
 
 ## 8. Required checks
 
-For a public repository, require CI and every `Analyze (<language>)` check on `master`.
-Take the names from the first run:
+On every GitHub repository, public or private, require the `ci` check on `master`, and
+every `Analyze (<language>)` check where CodeQL is enabled. This also blocks direct pushes
+of unchecked commits, so later changes to a private repository go through a pull request
+too. Take the names from the first run:
 
 ```sh
+R='jasmeralia/my-repo'
 gh api "repos/$R/commits/$(git rev-parse HEAD)/check-runs" \
   --jq '.check_runs[] | [.name, .conclusion] | @tsv'
 ```
 
 If the repository already has a ruleset or branch protection, add the checks there.
-Otherwise edit the contexts in `references/ruleset.json` and create it (`15368` is the
-GitHub Actions app). Set `ruleset_path` to the path of the edited file:
+Otherwise edit a copy of `references/ruleset.json` and create it (`15368` is the GitHub
+Actions app). Its `ci` context must match the CI job name. Keep one `Analyze (<language>)`
+context per CodeQL matrix language, and remove them all where CodeQL is off: a required
+check that never reports blocks every merge. Set `ruleset_path` to the path of the edited
+file:
 
 ```sh
+R='jasmeralia/my-repo'
+ruleset_path='/path/to/ruleset.json'
 gh api "repos/$R/rulesets" --jq '.[].name'
 gh api -X POST "repos/$R/rulesets" --input "$ruleset_path"
 gh api "repos/$R/rules/branches/master" \
@@ -244,15 +306,17 @@ gh api "repos/$R/rules/branches/master" \
         | .parameters.required_status_checks[].context'
 ```
 
-For a private repository, stop and ask Morgan before this step and the next. Required
-checks would block the direct-to-`master` push workflow, the plan may not offer
-rulesets, and without required checks auto-merge does not wait for CI.
+If GitHub refuses the ruleset (the plan may not offer rulesets on a private repository),
+tell Morgan and skip step 9: without required checks auto-merge does not wait for CI.
 
 ## 9. Dependabot auto-merge
 
-Only after the required checks are active, allow auto-merge:
+Every GitHub repository, public or private, auto-merges Dependabot pull requests once
+their checks pass. No approval is needed to set this up or for a merge. Only after the
+required checks are active, allow auto-merge:
 
 ```sh
+R='jasmeralia/my-repo'
 gh api -X PATCH "repos/$R" -F allow_auto_merge=true -F allow_squash_merge=true
 ```
 
@@ -260,7 +324,7 @@ Then add `references/dependabot-auto-merge.yml` as
 `.github/workflows/dependabot-auto-merge.yml` through a pull request. It must act only on
 Dependabot pull requests: on the pull request that adds it, which a person opened, its
 job must show as skipped. Dependabot pull requests opened before it merged are not
-picked up until Dependabot updates them (comment `@dependabot recreate`).
+picked up: leave them alone for Morgan to triage manually.
 
 ## 10. Alert monitoring
 

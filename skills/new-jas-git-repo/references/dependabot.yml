@@ -1,4 +1,7 @@
-# Copy to .github/dependabot.yml. Keep one entry per ecosystem in use.
+# Copy to .github/dependabot.yml. Use one entry per manifest location: repeat a
+# block for each directory that has a manifest, and remove unused ecosystems.
+# Replace <manifest-directory> with the real directory, such as /web. Workflows
+# (github-actions) always use /.
 version: 2
 updates:
   - package-ecosystem: "github-actions"
@@ -7,6 +10,6 @@ updates:
       interval: "weekly"
 
   - package-ecosystem: "pip"
-    directory: "/"
+    directory: "<manifest-directory>"
     schedule:
       interval: "weekly"
