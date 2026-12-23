@@ -1,5 +1,4 @@
 {
-  "description": "Global Codex hooks for refreshing instruction context.",
   "hooks": {
     "SessionStart": [
       {
