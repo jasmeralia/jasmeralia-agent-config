@@ -1,30 +1,48 @@
 ---
 name: new-github-repo-setup
-description: Set up a new GitHub repository that Morgan creates - .gitignore, Dependabot, dependency graph and alerts, CodeQL, Codecov, required checks, Dependabot auto-merge, secrets and alert-monitor coverage. Use when creating, bootstrapping or first publishing a new repository, or when checking that a newly created one is fully set up. Not for forks.
+description: Set up a new repository under the jasmeralia GitHub account or on Morgan's Gitea - master branch, .gitignore, README, AGENTS.md, CLAUDE.md, LICENSE, CODEOWNERS, Dependabot, Codecov, CodeQL, required checks, auto-merge, secrets and alert-monitor coverage. Use when creating, bootstrapping or first publishing such a repository, or when checking that a newly created one is fully set up. Not for forks or other accounts.
 ---
 
-# New GitHub repository setup
+# New repository setup
 
 ## When to use
 
-Use this for every **new** repository Morgan creates.
+Use this only for a **new** repository created under the `jasmeralia` GitHub account or
+on Morgan's Gitea.
 
+- **Not for any other GitHub account.**
 - **Not for forks.** Forking is done through GitHub directly, and none of these steps
   apply to a fork.
-- A new Gitea repository only needs the `.gitignore` in step 1.
 - Creating a repository, or choosing or changing its visibility, needs Morgan's request.
   Ask if the visibility is unstated.
 
+## Check the account first
+
+Before any GitHub repository setup, run:
+
+```sh
+gh auth status
+```
+
+The account marked `Active account: true` must be `jasmeralia`. If it is another user,
+this skill does not apply: stop and say so. Do not switch accounts to get around it.
+
 ## What applies
 
-| Item | Private | Public |
-|---|---|---|
-| `.gitignore` with `.kanna/` | yes | yes |
-| Dependabot config, dependency graph, alerts | yes | yes |
-| Alert-monitor coverage | yes | yes |
-| Codecov | no | yes |
-| CodeQL | no | yes |
-| Required checks and Dependabot auto-merge | ask first (step 7) | yes |
+Gitea repositories count as private.
+
+| Item | GitHub public | GitHub private | Gitea |
+|---|---|---|---|
+| Default branch `master` | yes | yes | yes |
+| `.gitignore` with `.kanna/` | yes | yes | yes |
+| `README.md`, `AGENTS.md`, `CLAUDE.md` | yes | yes | yes |
+| `LICENSE` | MIT by default | proprietary | proprietary |
+| `CODEOWNERS` | yes | yes | no |
+| Dependabot config, dependency graph, alerts | yes | yes | no |
+| Alert-monitor coverage | yes | yes | no |
+| Codecov | yes | yes | no |
+| CodeQL | yes | no | no |
+| Required checks and Dependabot auto-merge | yes | ask first (step 8) | no |
 
 Private repositories get no CodeQL unless Morgan explicitly authorizes GitHub Code
 Security spending. Never say or imply a private repository is being code scanned.
@@ -35,28 +53,64 @@ Follow the steps in order. A check can only be required by its exact name after 
 run once, auto-merge without required checks does not wait for CI, and once the checks
 are required, later changes go through a pull request.
 
-Commands below assume these, and the template paths are relative to this skill's folder.
-Replace `master` in the templates if the default branch differs.
+The template paths below are relative to this skill's folder.
+
+## 1. Create the repository on `master`
+
+The default branch is always `master`, never `main` or anything else. Start the local
+repository with `git init -b master`, or rename its branch with `git branch -m master`.
+
+For GitHub, create an empty repository, so that the first branch pushed is `master`:
 
 ```sh
-R=<owner>/<repo>
-BRANCH=<default branch>
+R=jasmeralia/<repo>
+gh repo create "$R" --private      # or --public
+git remote add origin "git@github.com:$R.git"
 ```
 
-## 1. `.gitignore`
+After the first push (step 7), check the default branch:
 
-Create or update a `.gitignore` that fits the repository before the first commit:
+```sh
+gh api "repos/$R" --jq .default_branch      # must print master
+```
 
-- `.kanna/`, so repo-local Kanna state is not committed.
-- Local environment files and secrets (`.env`, `.env.*`, `.dev.vars`), with templates
-  such as `!.env.example` kept.
-- Build outputs, caches and generated files.
+If it prints another name, rename that branch with
+`gh api -X POST "repos/$R/branches/<name>/rename" -f new_name=master`.
 
-Keep source files and useful templates trackable; avoid broad patterns that hide them.
-For `.serena/`, follow the "Serena files" section of the global instructions
-(`global/39-serena-files-global.md` in `jasmeralia-agent-config`).
+For Gitea, create the repository with `master` as its default branch, and confirm that in
+its settings after the first push.
 
-## 2. Dependabot, dependency graph and alerts
+## 2. Required files
+
+Create these before the first commit.
+
+- **`.gitignore`**, fitted to the repository:
+  - `.kanna/`, so repo-local Kanna state is not committed.
+  - Local environment files and secrets (`.env`, `.env.*`, `.dev.vars`), with templates
+    such as `!.env.example` kept.
+  - Build outputs, caches and generated files.
+
+  Keep source files and useful templates trackable; avoid broad patterns that hide them.
+  For `.serena/`, follow the "Serena files" section of the global instructions
+  (`global/39-serena-files-global.md` in `jasmeralia-agent-config`).
+- **`README.md`**: what the project is, and how to install, run and test it.
+- **`AGENTS.md`**: guidance specific to this repository, such as its purpose, layout,
+  build, test and lint commands, and delivery workflow. Do not copy global guidance.
+- **`CLAUDE.md`**: exactly one line, `@AGENTS.md`. Put any other guidance in `AGENTS.md`.
+
+  ```sh
+  printf '@AGENTS.md\n' > CLAUDE.md
+  ```
+- **`LICENSE`**, filling in the year:
+  - Private: `references/LICENSE-proprietary.txt`.
+  - Public: `references/LICENSE-MIT.txt`, unless Morgan directs otherwise.
+- **`CODEOWNERS`** (GitHub only): copy `references/CODEOWNERS` to `.github/CODEOWNERS`.
+  It must contain at least `* @jasmeralia`.
+
+**Gitea ends here:** commit, push `master`, check the default branch, and report. The
+remaining steps are GitHub only.
+
+## 3. Dependabot, dependency graph and alerts
 
 Copy `references/dependabot.yml` to `.github/dependabot.yml` and keep one entry for each
 ecosystem the repository really uses (`github-actions`, `pip`, `uv`, `npm`, `docker`,
@@ -64,19 +118,18 @@ ecosystem the repository really uses (`github-actions`, `pip`, `uv`, `npm`, `doc
 [options reference](https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference)
 instead of copying stale ones, and make sure the YAML parses.
 
-Once the repository exists on GitHub, enable alerts, which also enables the dependency
-graph, and check both:
+Enable alerts, which also enables the dependency graph:
 
 ```sh
 gh api -X PUT "repos/$R/vulnerability-alerts"
 gh api -i "repos/$R/vulnerability-alerts" | head -1          # 204 on, 404 off
-gh api "repos/$R/dependency-graph/sbom" --silent && echo ok  # 404 means disabled
 ```
 
-## 3. CI and Codecov (public)
+## 4. CI and Codecov (public and private)
 
-The repository needs a CI workflow that runs on pull requests and on pushes to the
-default branch. Add the upload after the tests that write coverage:
+Every GitHub repository, public or private, gets Codecov. It needs a CI workflow that
+runs on pull requests and on pushes to `master`. Add the upload after the tests that
+write coverage:
 
 ```yaml
       - name: Upload coverage to Codecov
@@ -90,7 +143,7 @@ A failed upload does not fail the job by default, so read that step's log on the
 run and confirm the report appears on Codecov. If nothing in the repository produces
 coverage, tell Morgan instead of adding an upload that sends nothing.
 
-## 4. CodeQL (public)
+## 5. CodeQL (public)
 
 Use a GitHub Actions workflow, **not** default setup: default setup cannot exclude
 Dependabot pull requests. Copy `references/codeql.yml` to
@@ -108,15 +161,15 @@ Leave default setup off; with it on, GitHub rejects this workflow's results.
 Keep the Dependabot condition on the steps. A condition on the whole job would skip the
 matrix too, and the required `Analyze (<language>)` check might never report.
 
-## 5. Secrets
+## 6. Secrets
 
 Set these before the first run. Runs that Dependabot triggers can only read the
 **Dependabot** secret store, not the Actions store.
 
-| Secret | Actions store | Dependabot store |
-|---|---|---|
-| `CODECOV_TOKEN` (public) | yes | yes |
-| `DEPENDABOT_MERGE_TOKEN` | no | yes |
+| Secret | Needed for | Actions store | Dependabot store |
+|---|---|---|---|
+| `CODECOV_TOKEN` | every GitHub repository | yes | yes |
+| `DEPENDABOT_MERGE_TOKEN` | auto-merge (step 9) | no | yes |
 
 On typhoon, feed the source files straight to `gh`. Never open, print, copy or log
 them.
@@ -129,29 +182,35 @@ gh secret list -R "$R" --app actions      # names only
 gh secret list -R "$R" --app dependabot
 ```
 
-For an organization-owned repository, check whether an organization secret already
-covers it before adding a repository one. The merge token needs write access to the new
-repository's contents and pull requests, and to workflows for Actions updates. If it is
-limited to selected repositories, Morgan has to add the new one.
+The merge token needs write access to the new repository's contents and pull requests,
+and to workflows for Actions updates. If it is limited to selected repositories, Morgan
+has to add the new one.
 
-## 6. Push and verify the first runs
+## 7. Push and verify the first runs
 
-Push the initial files (everything except the auto-merge workflow), then confirm CI and
-CodeQL succeed on the default branch:
+Push the initial files (everything except the auto-merge workflow) with
+`git push -u origin master`. Check the default branch (step 1) and the dependency graph,
+then confirm the runs succeeded:
 
 ```sh
-gh run list -R "$R" --branch "$BRANCH" --json workflowName,status,conclusion,url
-gh api "repos/$R/code-scanning/analyses?tool_name=CodeQL&ref=refs/heads/$BRANCH" \
+gh api "repos/$R/dependency-graph/sbom" --silent && echo ok  # 404 means disabled
+gh run list -R "$R" --branch master --json workflowName,status,conclusion,url
+```
+
+For a public repository, also confirm the first CodeQL analysis:
+
+```sh
+gh api "repos/$R/code-scanning/analyses?tool_name=CodeQL&ref=refs/heads/master" \
   --jq '.[] | [.category, .error, .commit_sha] | @tsv'
 ```
 
-For a public repository, expect one analysis per matrix language, for the commit just
-pushed, with an empty error column. A green workflow run alone is not enough.
+Expect one analysis per matrix language, for the commit just pushed, with an empty error
+column. A green workflow run alone is not enough.
 
-## 7. Required checks
+## 8. Required checks
 
-For a public repository, require CI and every `Analyze (<language>)` check on the
-default branch. Take the names from the first run:
+For a public repository, require CI and every `Analyze (<language>)` check on `master`.
+Take the names from the first run:
 
 ```sh
 gh api "repos/$R/commits/$(git rev-parse HEAD)/check-runs" \
@@ -165,16 +224,16 @@ GitHub Actions app):
 ```sh
 gh api "repos/$R/rulesets" --jq '.[].name'
 gh api -X POST "repos/$R/rulesets" --input <edited ruleset.json>
-gh api "repos/$R/rules/branches/$BRANCH" \
+gh api "repos/$R/rules/branches/master" \
   --jq '.[] | select(.type == "required_status_checks")
         | .parameters.required_status_checks[].context'
 ```
 
 For a private repository, stop and ask Morgan before this step and the next. Required
-checks would block the direct-to-default-branch push workflow, the plan may not offer
+checks would block the direct-to-`master` push workflow, the plan may not offer
 rulesets, and without required checks auto-merge does not wait for CI.
 
-## 8. Dependabot auto-merge
+## 9. Dependabot auto-merge
 
 Only after the required checks are active, allow auto-merge:
 
@@ -188,13 +247,12 @@ Dependabot pull requests: on the pull request that adds it, which a person opene
 job must show as skipped. Dependabot pull requests opened before it merged are not
 picked up until Dependabot updates them (comment `@dependabot recreate`).
 
-## 9. Alert monitoring
+## 10. Alert monitoring
 
-`git-activity-monitor` sends Dependabot and CodeQL alerts to Discord. It needs no
-per-repository setup when the owner is in its `OWNERS` list, which covers every non-fork,
-non-archived repository of that owner. Otherwise add `<owner>/<repo>` to `REPOSITORIES`.
-`ENABLED_EVENTS` must include `alerts`, and its GitHub token must be able to read both
-alert types for the repository.
+`git-activity-monitor` sends Dependabot and CodeQL alerts to Discord. Its `OWNERS` list
+includes `jasmeralia`, which covers every non-fork, non-archived repository of the
+account, so a new one needs no per-repository setup. Confirm that, and that
+`ENABLED_EVENTS` includes `alerts`.
 
 It runs as a TrueNAS cron job (home network only). Its `.env` also holds secrets, so
 read only these lines:

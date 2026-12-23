@@ -1,5 +1,5 @@
-# Copy to .github/workflows/codeql.yml in a public repository. Set the matrix to
-# its languages and replace master if the default branch differs.
+# Copy to .github/workflows/codeql.yml in a public repository and set the matrix
+# to its languages. The default branch is always master.
 name: CodeQL
 
 on:
