@@ -1,0 +1,25 @@
+# Copy to .github/workflows/ci.yml. The default branch is always master.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    # The job name is the check name. The required context in the ruleset must
+    # match it exactly.
+    name: ci
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      # Add the language setup and dependency installation `make ci` needs here.
+
+      - name: Run make ci
+        run: make ci

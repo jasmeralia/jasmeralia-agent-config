@@ -21,15 +21,30 @@ Each plugin's own README documents its hooks and any cross-ecosystem gaps.
 
 ## New repository setup skill
 
-[`new-github-repo-setup`](skills/new-github-repo-setup/SKILL.md) walks any agent
-(Claude Code, Codex, Cursor) through setting up a new GitHub repository:
-`.gitignore`, Dependabot and alerts, CodeQL, Codecov, secrets, required checks,
-Dependabot auto-merge and alert-monitor coverage. It is not for forks. The
-templates it copies are in
-[`references/`](skills/new-github-repo-setup/references).
+[`new-jas-git-repo`](skills/new-jas-git-repo/SKILL.md) walks any agent
+(Claude Code, Codex, Cursor) through setting up a new repository under the
+`jasmeralia` GitHub account or on Morgan's Gitea. It is not for forks or other
+accounts. The minimum for every new repository:
+
+- a `master` default branch;
+- a `.gitignore` that includes `.kanna/`, a `README.md`, an `AGENTS.md`, and a
+  `CLAUDE.md` containing `@AGENTS.md`;
+- a `LICENSE`: proprietary if private, MIT if public unless Morgan directs
+  otherwise;
+- on GitHub, `CODEOWNERS`, Dependabot and alert coverage, and Codecov;
+- on GitHub, private repositories included, Dependabot auto-merge, always on;
+- required checks on public repositories. They are deferred for private ones for
+  now, so auto-merge there has no CI gate. Morgan will decide later how to gate
+  them (for example, a ruleset that targets specific branches, or requiring pull
+  requests);
+- CodeQL on public repositories. It is off by default on private ones, and
+  enabled only when Morgan asks and confirms.
+
+The skill also covers the CI workflow, secrets and the alert monitor. The
+templates it copies are in [`references/`](skills/new-jas-git-repo/references).
 
 ```bash
-make install-repo-setup-skill
+make install-new-jas-git-repo-skill
 ```
 
 This copies the skill to `~/.claude/skills/` and `~/.agents/skills/` (read by
@@ -37,7 +52,7 @@ Codex and Cursor). It does not run from the checkout, so rerun it to update. The
 global instructions point to this skill, so install it on each host where you run
 `make install-global`.
 
-Ask an agent to `set up this new repository`, or invoke `new-github-repo-setup`
+Ask an agent to `set up this new repository`, or invoke `new-jas-git-repo`
 by name.
 
 ## Push notification skill
