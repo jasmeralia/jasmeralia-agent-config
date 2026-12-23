@@ -16,6 +16,11 @@ the IANA timezone database and the event date rather than applying a fixed offse
 apparent 7- or 8-hour gap between local time and UTC should prompt a timezone check
 before concluding that events are separated by hours.
 
+Before presenting timestamps to Morgan, convert every timestamp to
+`America/Los_Angeles`, using the event date to apply PST or PDT correctly. Do not show
+UTC as the only timestamp; include it alongside the local time only when it helps
+explain a comparison.
+
 For example, `2026-12-17 23:00 America/Los_Angeles` is `2026-12-18 07:00 UTC` because
 that December date is in PST. Comparing those timestamps without converting zones would
 create a false eight-hour gap.
