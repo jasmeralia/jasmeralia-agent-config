@@ -1,0 +1,23 @@
+## Provider-to-provider delegation
+
+Prefer Kanna MCP to delegate work to a different chat or provider. Start delegated work
+as a subchat (`subchat: true`); Kanna displays it under the main chat. Leave
+`showInSidebar` unset or false by default, and set it only if Morgan explicitly asks to
+show the subchat in the sidebar. Do not create an independent full chat (`subchat:
+false`). For follow-ups, reuse the relevant existing subchat to avoid chat proliferation. If Morgan explicitly directs a fresh chat after a
+stalled Luna turn, create a fresh visible subchat. Do not use `codex-plugin-cc` or
+similar provider-specific delegation mechanisms unless Morgan specifically requests one.
+
+When a clarification or approval question is needed in a Kanna subchat, use
+`mcp__kanna__ask_user_question` when it is available; freeform questions in Kanna are
+not acceptable. If that tool is unavailable, use the active provider's native question
+tool. If neither tool is available, state that as a blocker and stop. Do not ask the
+question freeform in Kanna or another chat.
+
+Codex/Luna or another provider may end a delegated turn after stating next steps,
+without completing the work or reporting a real blocker. When this happens in a
+delegated Kanna chat, resend the task through a fresh visible Kanna subchat (`subchat:
+true`), not a standalone chat. Do not keep retrying the stalled chat. Make up to five
+fresh-chat attempts, checking each chat's response. A plan or promise to continue is not
+completion; require results or a concrete blocker. Only after five unsuccessful
+fresh-chat attempts, stop and ask Morgan how to proceed, identifying the blocker.
