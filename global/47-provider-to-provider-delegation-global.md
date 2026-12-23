@@ -1,5 +1,14 @@
 ## Provider-to-provider delegation
 
+Do not intentionally direct work through Cursor to OpenAI GPT or Anthropic Claude
+models, which use the "Other Models" quota, unless Morgan explicitly requests that for
+the current task. This applies to cursor-runner, `/cursor:delegate`, Kanna chats using
+the Cursor provider, and any other route where the agent explicitly selects or directs
+work to those models. Composer and Grok models use the base "Cursor Models" quota.
+Model names and quota classification can change, so if a model's category is unclear,
+check the current account's usage display in Cursor's Plan & Usage settings or the
+Cursor dashboard's Usage/Spending view before intentionally directing work to it.
+
 Prefer Kanna MCP to delegate work to a different chat or provider. Start delegated work
 as a subchat (`subchat: true`); Kanna displays it under the main chat. Leave
 `showInSidebar` unset or false by default, and set it only if Morgan explicitly asks to
