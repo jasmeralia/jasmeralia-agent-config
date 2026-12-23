@@ -6,7 +6,11 @@ SSH only for a different host, and skip the current host when iterating over a h
 list.
 
 Apt installs from repositories already configured on the current host are allowed
-without asking only when `hostname -s` returns exactly `typhoon` or `rinling`. Apt
-installs are denied on TrueNAS, Orion, gelfling, and every other or unrecognized host.
+without asking only when `hostname -s` returns exactly `typhoon` or `rinling`.
+
+- **TrueNAS and Orion:** apt installs are categorically denied.
+- **Gelfling:** apt installs require Morgan's explicit authorization.
+- **Every other or unrecognized host:** apt installs are denied.
+
 This does not authorize adding repositories, downloading standalone packages from third
 parties, or swapping trust-sensitive dependencies.

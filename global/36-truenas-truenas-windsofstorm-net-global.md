@@ -22,18 +22,24 @@ stored in TrueNAS's configuration database and are lost when an OS upgrade repla
 boot environment. A raw crontab may also be empty or stale, so it is never the source of
 truth for TrueNAS scheduling.
 
-### Use `truenas-app`, never raw docker commands
+### Use `truenas-app` for container management
 
-Never use `docker run`, `docker restart`, or `docker start` to manage containers on
-TrueNAS. Use the `truenas-app` wrapper (`~/bin/truenas-app` on the host, always in
-PATH):
+Use the `truenas-app` wrapper (`~/bin/truenas-app` on the host, always in PATH) to
+manage containers:
 
-| Command | Purpose | |---|---| | `truenas-app classify <app>` | Verify it's a Compose
-YAML app (safe to touch) | | `truenas-app list` | List all apps with types and current
-images | | `truenas-app update-image <app> <svc> <image:tag>` | Bump one service's image
-| | `truenas-app pull-latest <app> <svc>` | Pull current tag, redeploy only if digest
-changed | | `truenas-app start <app>` | Start after update if left stopped | |
-`truenas-app restart <app>` | Reload config changed on disk |
+| Command | Purpose |
+|---|---|
+| `truenas-app classify <app>` | Verify it is a Compose YAML app (safe to touch) |
+| `truenas-app list` | List all apps with types and current images |
+| `truenas-app update-image <app> <svc> <image:tag>` | Bump one service's image |
+| `truenas-app pull-latest <app> <svc>` | Pull current tag, redeploy only if digest changed |
+| `truenas-app start <app>` | Start after update if left stopped |
+| `truenas-app restart <app>` | Reload config changed on disk |
+
+Do not use raw `docker run`, `docker restart`, or `docker start` by default. Morgan may
+explicitly authorize these commands in the rare case that a stack is having issues and
+`midclt` alone cannot resolve them. Do not ask for this authorization unless that
+scenario has actually arisen; prefer supported middleware and wrappers otherwise.
 
 For apps with `:latest` tags, use `pull-latest`. For pinned version tags, do not act
 unless Morgan specifically and explicitly authorizes the change. Never silently switch a
@@ -102,7 +108,7 @@ curl -s "http://truenas.windsofstorm.net:9200/container-logs-write/_search" \
 exists as a stale pre-rollover leftover, frozen with whatever it held before the alias
 was introduced. Never query it directly -- it does not receive current writes.
 
-See `~/git/directus-jasmeralia.com/AGENTS.md` ("Checking build logs" section) for the
+See `~/git/jasmeralia.com-directus/AGENTS.md` ("Checking build logs" section) for the
 fuller pattern used to monitor a specific build/deploy to completion.
 
 **Caveat: not every container's internal process logs to stdout.** A background daemon
@@ -158,11 +164,13 @@ fresh query. Use `stash_box_endpoint` (the literal URL, e.g.
 match logged) where the index form failed every time regardless of what else was passed
 alongside it.
 
-### Never run `find /mnt` or `find /mnt/myzmirror`
+### Limit recursive traversal of `/mnt` pools
 
-These are ZFS pools with terabytes of data across thousands of datasets. Never run
-`find` rooted at `/mnt` or `/mnt/myzmirror` with `-maxdepth` greater than 2. Use a
-specific path where possible, or ask if unsure.
+These are ZFS pools with terabytes of data across thousands of datasets. Avoid recursive
+scans rooted at `/mnt` or `/mnt/myzmirror`, including `find`, `rg`, `grep`, `du`, and
+similar tools. Use a specific path where possible. If an exploratory listing rooted at
+either pool is necessary, cap its depth at 2; never traverse deeper. Ask Morgan if the
+safe scope is unclear.
 
 To find a container's config/data paths, use `midclt call app.config '"<app-name>"'` and
 inspect the `services.<svc>.volumes` list.

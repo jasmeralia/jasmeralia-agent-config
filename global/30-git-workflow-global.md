@@ -12,8 +12,10 @@ Choose the delivery workflow by repository type:
 - **Private repositories, including all Gitea-hosted repositories:** commit and push
   directly to `master`; a PR is not required unless Morgan directs otherwise. Morgan's
   Gitea instance is not publicly exposed, so treat its repositories as private.
-- **Fork repositories:** ask Morgan whether changes should go to a branch or `master`.
-  Never raise a PR against upstream unless Morgan explicitly requests it.
+- **Fork repositories:** ask Morgan whether to use a feature branch or the repository's
+  actual primary branch. If Morgan chooses the primary branch, inspect the repository's
+  default branch instead of assuming its name. Never raise a PR against upstream unless
+  Morgan explicitly requests it.
 
 If Copilot review was requested, wait for it and address its findings before merging. If
 the Copilot quota is exhausted, skip Copilot review. If a review is stalled, ask Morgan
