@@ -9,6 +9,12 @@ Model names and quota classification can change, so if a model's category is unc
 check the current account's usage display in Cursor's Plan & Usage settings or the
 Cursor dashboard's Usage/Spending view before intentionally directing work to it.
 
+For review requests, Grok routes through Cursor by default. When Grok via Cursor is
+requested alongside Opus and/or Sol, route Opus and Sol through their own providers
+unless either is explicitly named as a Cursor route. An explicit Cursor route applies
+only to the model it names; do not infer that other models in the same request should
+also use Cursor. If a model's provider route is unclear, ask Morgan before dispatching.
+
 Prefer Kanna MCP to delegate work to a different chat or provider. Start delegated work
 as a subchat (`subchat: true`); Kanna displays it under the main chat. Leave
 `showInSidebar` unset or false by default, and set it only if Morgan explicitly asks to
