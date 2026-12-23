@@ -1,5 +1,14 @@
 ## Odoo
 
+### Use verified task URLs
+
+Do not guess or infer an Odoo instance hostname or route when linking to a task. For
+Morgan's Odoo instance, use the verified task URL format
+`https://winds-of-storm.odoo.com/odoo/all-tasks/{id}`. Replace `{id}` with the numeric
+task ID. Do not substitute another hostname or construct a route from an Odoo model
+name. If the instance or route has not been verified, provide the task number without a
+link.
+
 ### Desktop GUI application project
 
 The **Storm Desktop Suite** project (project 5) is exclusively for the three repos
