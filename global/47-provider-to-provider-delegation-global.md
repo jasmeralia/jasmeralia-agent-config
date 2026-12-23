@@ -9,6 +9,13 @@ settings or the Cursor dashboard's Usage/Spending view. Model names and quota
 classification can change, so do not rely on a remembered model list. If the route's
 quota impact is unclear, do not dispatch it; ask Morgan before using it.
 
+For the two-pool quota terminology used here, Composer and Grok models use the base
+"Cursor Models" pool. OpenAI GPT and Anthropic Claude models use the "Other Models"
+pool. Do not treat Auto, router modes, or a Cursor subagent as safe based only on the
+top-level model selection: check whether the actual route can invoke a GPT or Claude
+model. Cursor can also draw on the Other Models pool after the Cursor Models pool is
+exhausted on some plans, so use the current account's usage display as the authority.
+
 Prefer Kanna MCP to delegate work to a different chat or provider. Start delegated work
 as a subchat (`subchat: true`); Kanna displays it under the main chat. Leave
 `showInSidebar` unset or false by default, and set it only if Morgan explicitly asks to
