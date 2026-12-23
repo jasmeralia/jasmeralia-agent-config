@@ -21,17 +21,17 @@ Each plugin's own README documents its hooks and any cross-ecosystem gaps.
 
 ## New repository setup skill
 
-[`new-github-repo-setup`](skills/new-github-repo-setup/SKILL.md) walks any agent
+[`new-jas-git-repo`](skills/new-jas-git-repo/SKILL.md) walks any agent
 (Claude Code, Codex, Cursor) through setting up a new repository under the
 `jasmeralia` GitHub account or on Morgan's Gitea: a `master` default branch,
 `.gitignore`, `README.md`, `AGENTS.md`, `CLAUDE.md`, `LICENSE`, and on GitHub
 `CODEOWNERS`, Dependabot and alerts, Codecov, CodeQL (public only), secrets,
 required checks, Dependabot auto-merge and alert-monitor coverage. It is not for
 forks or other accounts. The templates it copies are in
-[`references/`](skills/new-github-repo-setup/references).
+[`references/`](skills/new-jas-git-repo/references).
 
 ```bash
-make install-repo-setup-skill
+make install-new-jas-git-repo-skill
 ```
 
 This copies the skill to `~/.claude/skills/` and `~/.agents/skills/` (read by
@@ -39,7 +39,7 @@ Codex and Cursor). It does not run from the checkout, so rerun it to update. The
 global instructions point to this skill, so install it on each host where you run
 `make install-global`.
 
-Ask an agent to `set up this new repository`, or invoke `new-github-repo-setup`
+Ask an agent to `set up this new repository`, or invoke `new-jas-git-repo`
 by name.
 
 ## Push notification skill

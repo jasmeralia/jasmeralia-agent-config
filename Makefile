@@ -1,5 +1,5 @@
 .PHONY: all lint lint-shell lint-python lint-json lint-yaml validate test install-notify \
-	install-repo-setup-skill install-global
+	install-new-jas-git-repo-skill install-global
 
 PLUGINS := $(wildcard plugins/*)
 VENV := .venv
@@ -72,18 +72,18 @@ install-notify:
 	done
 
 # Copies the skill and its templates for Claude (.claude) and Codex/Cursor (.agents).
-REPO_SETUP_SKILL := skills/new-github-repo-setup
-REPO_SETUP_SKILL_DIRS := "$(HOME)/.agents/skills/new-github-repo-setup" \
-	"$(HOME)/.claude/skills/new-github-repo-setup"
+NEW_JAS_GIT_REPO_SKILL := skills/new-jas-git-repo
+NEW_JAS_GIT_REPO_SKILL_DIRS := "$(HOME)/.agents/skills/new-jas-git-repo" \
+	"$(HOME)/.claude/skills/new-jas-git-repo"
 
-install-repo-setup-skill:
-	@for dir in $(REPO_SETUP_SKILL_DIRS); do \
+install-new-jas-git-repo-skill:
+	@for dir in $(NEW_JAS_GIT_REPO_SKILL_DIRS); do \
 		if [ -L "$$dir" ] || [ -L "$$dir/references" ]; then \
 			echo "refusing to install through symlink: $$dir" >&2; exit 1; \
 		fi; \
 	done
-	@for dir in $(REPO_SETUP_SKILL_DIRS); do \
-		install -D -m 644 $(REPO_SETUP_SKILL)/SKILL.md "$$dir/SKILL.md" && \
-		install -m 644 -D -t "$$dir/references" $(REPO_SETUP_SKILL)/references/* || exit 1; \
+	@for dir in $(NEW_JAS_GIT_REPO_SKILL_DIRS); do \
+		install -D -m 644 $(NEW_JAS_GIT_REPO_SKILL)/SKILL.md "$$dir/SKILL.md" && \
+		install -m 644 -D -t "$$dir/references" $(NEW_JAS_GIT_REPO_SKILL)/references/* || exit 1; \
 		echo "installed skill: $$dir"; \
 	done

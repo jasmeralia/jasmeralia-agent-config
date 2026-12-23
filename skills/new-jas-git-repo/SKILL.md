@@ -1,5 +1,5 @@
 ---
-name: new-github-repo-setup
+name: new-jas-git-repo
 description: Set up a new repository under the jasmeralia GitHub account or on Morgan's Gitea - master branch, .gitignore, README, AGENTS.md, CLAUDE.md, LICENSE, CODEOWNERS, Dependabot, Codecov, CodeQL, required checks, auto-merge, secrets and alert-monitor coverage. Use when creating, bootstrapping or first publishing such a repository, or when checking that a newly created one is fully set up. Not for forks or other accounts.
 ---
 
