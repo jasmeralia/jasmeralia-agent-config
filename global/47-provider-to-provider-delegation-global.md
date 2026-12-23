@@ -1,20 +1,13 @@
 ## Provider-to-provider delegation
 
-Do not delegate work through Cursor when the selected model or route consumes
-Cursor's "Other Models" quota unless Morgan explicitly requests that for the current
-task. This applies to cursor-runner subagents, `/cursor:delegate`, Kanna chats using
-the Cursor provider, and any other route that runs work through Cursor. Determine the
-quota category from the current account's usage display in Cursor's Plan & Usage
-settings or the Cursor dashboard's Usage/Spending view. Model names and quota
-classification can change, so do not rely on a remembered model list. If the route's
-quota impact is unclear, do not dispatch it; ask Morgan before using it.
-
-For the two-pool quota terminology used here, Composer and Grok models use the base
-"Cursor Models" pool. OpenAI GPT and Anthropic Claude models use the "Other Models"
-pool. Do not treat Auto, router modes, or a Cursor subagent as safe based only on the
-top-level model selection: check whether the actual route can invoke a GPT or Claude
-model. Cursor can also draw on the Other Models pool after the Cursor Models pool is
-exhausted on some plans, so use the current account's usage display as the authority.
+Do not intentionally direct work through Cursor to OpenAI GPT or Anthropic Claude
+models, which use the "Other Models" quota, unless Morgan explicitly requests that for
+the current task. This applies to cursor-runner, `/cursor:delegate`, Kanna chats using
+the Cursor provider, and any other route where the agent explicitly selects or directs
+work to those models. Composer and Grok models use the base "Cursor Models" quota.
+Model names and quota classification can change, so if a model's category is unclear,
+check the current account's usage display in Cursor's Plan & Usage settings or the
+Cursor dashboard's Usage/Spending view before intentionally directing work to it.
 
 Prefer Kanna MCP to delegate work to a different chat or provider. Start delegated work
 as a subchat (`subchat: true`); Kanna displays it under the main chat. Leave
