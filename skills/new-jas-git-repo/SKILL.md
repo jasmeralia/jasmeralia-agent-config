@@ -60,10 +60,11 @@ The template paths below are relative to this skill's folder.
 The default branch is always `master`, never `main` or anything else. Start the local
 repository with `git init -b master`, or rename its branch with `git branch -m master`.
 
-For GitHub, create an empty repository, so that the first branch pushed is `master`:
+For GitHub, create an empty repository, so that the first branch pushed is `master`.
+Substitute the repository's name for `my-repo`:
 
 ```sh
-R=jasmeralia/<repo>
+R='jasmeralia/my-repo'
 gh repo create "$R" --private      # or --public
 git remote add origin "git@github.com:$R.git"
 ```
@@ -233,11 +234,11 @@ gh api "repos/$R/commits/$(git rev-parse HEAD)/check-runs" \
 
 If the repository already has a ruleset or branch protection, add the checks there.
 Otherwise edit the contexts in `references/ruleset.json` and create it (`15368` is the
-GitHub Actions app):
+GitHub Actions app). Set `ruleset_path` to the path of the edited file:
 
 ```sh
 gh api "repos/$R/rulesets" --jq '.[].name'
-gh api -X POST "repos/$R/rulesets" --input <edited ruleset.json>
+gh api -X POST "repos/$R/rulesets" --input "$ruleset_path"
 gh api "repos/$R/rules/branches/master" \
   --jq '.[] | select(.type == "required_status_checks")
         | .parameters.required_status_checks[].context'
