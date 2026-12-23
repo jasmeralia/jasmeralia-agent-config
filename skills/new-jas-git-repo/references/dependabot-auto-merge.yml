@@ -1,5 +1,5 @@
-# Copy to .github/workflows/dependabot-auto-merge.yml, only after the default
-# branch has required checks.
+# Copy to .github/workflows/dependabot-auto-merge.yml. On a public repository,
+# only after the default branch has required checks.
 name: Dependabot Auto-Merge
 
 on:

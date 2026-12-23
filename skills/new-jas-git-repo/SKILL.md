@@ -43,7 +43,8 @@ Gitea repositories count as private.
 | CI workflow running `make ci` | yes | yes | no |
 | Codecov | yes | yes | no |
 | CodeQL | yes | only on request (step 5) | no |
-| Required checks and Dependabot auto-merge | yes | yes | no |
+| Required checks | yes | deferred (step 8) | no |
+| Dependabot auto-merge | yes | yes | no |
 
 Private repositories get no CodeQL by default (opt-in: step 5). Never say or imply a
 private repository is being code scanned unless an analysis of it has been verified.
@@ -163,8 +164,9 @@ pull requests and on pushes to `master`:
 2. Copy `references/ci.yml` to `.github/workflows/ci.yml` and add the language setup and
    dependency installation that `make ci` needs.
 
-The job is named `ci`, and the ruleset (step 8) requires that exact context. The context
-in the ruleset must match the job name: if one changes, change the other.
+The job is named `ci`, and on a public repository the ruleset (step 8) requires that
+exact context. The context in the ruleset must match the job name: if one changes, change
+the other.
 
 Codecov upload is optional until the repository has coverage. Once it does, add the
 upload after the tests that write it:
@@ -184,9 +186,10 @@ coverage, leave the upload out and tell Morgan.
 ## 5. CodeQL (public; private only on request)
 
 Private repositories skip CodeQL by default. If Morgan later asks for it on one, enable it
-only after Morgan confirms, and then the same way as for a public repository: this step,
-the first-analysis check in step 7 and the `Analyze` checks in step 8. If GitHub reports
-that code scanning is unavailable for the repository, tell Morgan and leave CodeQL off.
+only after Morgan confirms, and then the same way as for a public repository: this step
+and the first-analysis check in step 7. Its checks are not required for now (step 8). If
+GitHub reports that code scanning is unavailable for the repository, tell Morgan and
+leave CodeQL off.
 
 Use a GitHub Actions workflow, **not** default setup: default setup cannot exclude
 Dependabot pull requests. Copy `references/codeql.yml` to
@@ -276,12 +279,16 @@ gh api "repos/$R/code-scanning/analyses?tool_name=CodeQL&ref=refs/heads/master" 
 Expect one analysis per matrix language, for the commit just pushed, with an empty error
 column. A green workflow run alone is not enough.
 
-## 8. Required checks
+## 8. Required checks (public)
 
-On every GitHub repository, public or private, require the `ci` check on `master`, and
-every `Analyze (<language>)` check where CodeQL is enabled. This also blocks direct pushes
-of unchecked commits, so later changes to a private repository go through a pull request
-too. Take the names from the first run:
+Required checks are deferred for private repositories for now: skip this step on them and
+do not create the ruleset. Morgan will decide later how to gate them (for example, a
+ruleset that targets specific branches, or requiring pull requests).
+
+On a public repository, require the `ci` check on `master`, and every
+`Analyze (<language>)` check where CodeQL is enabled. This also blocks direct pushes of
+unchecked commits, so later changes go through a pull request. Take the names from the
+first run:
 
 ```sh
 R='jasmeralia/my-repo'
@@ -306,14 +313,17 @@ gh api "repos/$R/rules/branches/master" \
         | .parameters.required_status_checks[].context'
 ```
 
-If GitHub refuses the ruleset (the plan may not offer rulesets on a private repository),
-tell Morgan and skip step 9: without required checks auto-merge does not wait for CI.
+If GitHub refuses the ruleset, tell Morgan and skip step 9: without required checks
+auto-merge does not wait for CI.
 
 ## 9. Dependabot auto-merge
 
-Every GitHub repository, public or private, auto-merges Dependabot pull requests once
-their checks pass. No approval is needed to set this up or for a merge. Only after the
-required checks are active, allow auto-merge:
+Every GitHub repository, public or private, auto-merges Dependabot pull requests, on a
+public one once the required checks pass. No approval is needed to set this up or for a
+merge. A private repository has no required checks for now, so auto-merge there merges
+Dependabot pull requests without a CI gate.
+
+Allow auto-merge (on a public repository, only after the required checks are active):
 
 ```sh
 R='jasmeralia/my-repo'

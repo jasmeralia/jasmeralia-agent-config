@@ -32,8 +32,11 @@ accounts. The minimum for every new repository:
 - a `LICENSE`: proprietary if private, MIT if public unless Morgan directs
   otherwise;
 - on GitHub, `CODEOWNERS`, Dependabot and alert coverage, and Codecov;
-- on GitHub, private repositories included, required checks and Dependabot
-  auto-merge, always on;
+- on GitHub, private repositories included, Dependabot auto-merge, always on;
+- required checks on public repositories. They are deferred for private ones for
+  now, so auto-merge there has no CI gate. Morgan will decide later how to gate
+  them (for example, a ruleset that targets specific branches, or requiring pull
+  requests);
 - CodeQL on public repositories. It is off by default on private ones, and
   enabled only when Morgan asks and confirms.
 
