@@ -19,7 +19,8 @@ Choose the delivery workflow by repository type:
 
 If Copilot review was requested, wait for it and address its findings before merging. If
 the Copilot quota is exhausted, skip Copilot review. If a review is stalled, ask Morgan
-for direction; do not merge while a requested review is pending.
+for direction; do not merge while a requested review is pending. The exception is a
+pending CODEOWNERS review request on `nclemons78`, which does not block merging.
 
 ### Verify all required PR checks
 
