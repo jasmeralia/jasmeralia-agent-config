@@ -16,9 +16,12 @@ question. The parent asks Morgan with the question tool and sends the answer bac
 parent that is itself a subchat passes the report up the same way.
 
 In every other chat, never assume Morgan is unreachable. Try the question tool first,
-including in scheduled, queued, or otherwise unattended runs. Use the first of these
-that works, and move to the next step only if the tool is absent or the call actually
-fails:
+including in unattended runs. The exception is a Kanna notice on the current message
+saying the question tools fail here: it is accurate for that message only, so go to
+step 3. Even then, do not make a choice Morgan has told you not to make for them.
+
+Use the first of these that works. Apart from that exception, move to the next step only
+if the tool is absent or the call actually fails:
 
 1. The Kanna question tool, `mcp__kanna__ask_user_question`. Look for that exact name
    before using any other tool; it may be deferred or missing from the visible list.
@@ -37,8 +40,8 @@ text, guess, or treat silence as approval.
 
 **Before ending every turn, reread your final reply.** If any sentence asks Morgan
 something or needs their reply, take it out and ask it as described above: with the
-tool, or in a subchat through the "Blocked:" report. If you do not need the answer,
-delete the sentence.
+tool, or through a "Blocked:" report where this section calls for one. If you do not
+need the answer, delete the sentence.
 
 This rule sets how to ask, not how often. It adds no new approval steps. Answering a
 question Morgan asked you is not covered.

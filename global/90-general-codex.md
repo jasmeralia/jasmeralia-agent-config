@@ -15,7 +15,7 @@ In a Kanna chat, do not ask with `request_user_input_async` or
 `send_user_message_async`, even though Codex's built-in instructions suggest them: they
 do not produce a Kanna question. `request_user_input` is unavailable in Default mode.
 
-To ask, call `tools.mcp__kanna__ask_user_question(...)`, except in a subchat (see
-"Asking Morgan questions"). Check for it by exact name:
+To ask, call `tools.mcp__kanna__ask_user_question(...)`, unless "Asking Morgan
+questions" says not to call it. Check for it by exact name:
 `ALL_TOOLS.some(t => t.name === "mcp__kanna__ask_user_question")`. A broad search for
 "question" can be truncated and hide it.
