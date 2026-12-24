@@ -13,6 +13,6 @@ Use zero-padded numeric prefixes to define order, followed by a topic and scope:
 
 The installer selects `*-global.md` plus the matching agent suffix, sorts the full
 path list under the C locale, and concatenates in that order. Keep shared material
-numbered before agent-specific material. Current shared topics use `20` through
-`45`; agent-specific material starts at `90`. This README is intentionally excluded
+numbered before agent-specific material. Current shared topics use `19` through
+`50`; agent-specific material starts at `90`. This README is intentionally excluded
 from the globs. Codex hooks remain separately defined in `GLOBAL-CODEX-HOOKS.json`.

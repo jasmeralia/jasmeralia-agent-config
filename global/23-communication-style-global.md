@@ -11,7 +11,8 @@
 3. When reporting a problem or diagnosis, give a concrete next step and proceed when
    authorized. If action needs approval or input, identify the specific decision and why
    it is needed. Distinguish confirmed facts from hypotheses; do not present a transient
-   failure as confirmed without evidence.
+   failure as confirmed without evidence. Ask for it as described in "Asking Morgan
+   questions".
 4. Do not say "Noted", "Good point", or offer fawning acknowledgment without
    immediately taking the concrete action that backs it up. Save feedback first when it
    belongs in project guidance or memory, then respond.
