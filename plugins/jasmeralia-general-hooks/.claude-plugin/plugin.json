@@ -1,7 +1,7 @@
 {
   "name": "jasmeralia-general-hooks",
   "description": "Universal shell/git/tooling hygiene hooks - no personal or employer specifics",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": {
     "name": "Morgan Blackthorne"
   },

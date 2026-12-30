@@ -115,8 +115,6 @@ Create these before the first commit.
   - Build outputs, caches and generated files.
 
   Keep source files and useful templates trackable; avoid broad patterns that hide them.
-  For `.serena/`, follow the "Serena files" section of the global instructions
-  (`global/39-serena-files-global.md` in `jasmeralia-agent-config`).
 - **`README.md`**: what the project is, and how to install, run and test it.
 - **`AGENTS.md`**: guidance specific to this repository, such as its purpose, layout,
   build, test and lint commands, and delivery workflow. Do not copy global guidance.

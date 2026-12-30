@@ -28,12 +28,12 @@ lint-python: $(VENV)/.installed
 
 lint-json:
 	@echo "== JSON syntax =="
-	@find . \( -path ./.git -o -path ./.serena -o -path ./$(VENV) -o -path '*/node_modules' \) -prune -o -name '*.json' -print0 \
+	@find . \( -path ./.git -o -path ./$(VENV) -o -path '*/node_modules' \) -prune -o -name '*.json' -print0 \
 		| xargs -0 -r -n1 sh -c 'jq empty "$$1" || (echo "invalid JSON: $$1" && exit 1)' _
 
 lint-yaml: $(VENV)/.installed
-	@echo "== yamllint (excludes .serena, which is Serena's own generated config) =="
-	@yaml_files=$$(find . \( -path ./.git -o -path ./.serena -o -path ./$(VENV) -o -path '*/node_modules' \) -prune -o \( -name '*.yml' -o -name '*.yaml' \) -print); \
+	@echo "== yamllint =="
+	@yaml_files=$$(find . \( -path ./.git -o -path ./$(VENV) -o -path '*/node_modules' \) -prune -o \( -name '*.yml' -o -name '*.yaml' \) -print); \
 	if [ -z "$$yaml_files" ]; then \
 		echo "no YAML files yet - nothing to lint"; \
 	else \
